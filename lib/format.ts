@@ -73,19 +73,6 @@ export function formatPostedAgo(iso: string): string {
   return formatShortDate(iso);
 }
 
-/** "Today", "Tomorrow" or a short date — used on cards. */
-export function formatDayLabel(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const dayInIst = (value: Date) =>
-    new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(value);
-  const today = new Date();
-  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
-  if (dayInIst(date) === dayInIst(today)) return "Today";
-  if (dayInIst(date) === dayInIst(tomorrow)) return "Tomorrow";
-  return formatShortDate(iso);
-}
-
 /** Value for <input type="datetime-local"> in IST. */
 export function toDateTimeLocalValue(iso: string): string {
   const date = new Date(iso);

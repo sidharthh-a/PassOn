@@ -17,7 +17,7 @@ export default function TermsPage() {
         <p className="mt-2 text-sm text-muted">Last updated: {UPDATED}</p>
       </header>
 
-      <div className="rounded-2xl border border-brand/25 bg-brand-soft/70 p-4 text-sm leading-relaxed">
+      <div className="callout leading-relaxed">
         <p className="mt-0">
           <strong>Read this first:</strong> PassOn KTR is only a noticeboard that connects people. We do not
           sell, issue, verify or guarantee any ticket. Every deal is directly between the people involved, and

@@ -29,7 +29,7 @@ export default async function NewListingPage() {
       </header>
 
       {!isSupabaseConfigured() ? (
-        <p className="rounded-xl border border-accent/40 bg-accent-soft p-3 text-sm">
+        <p className="notice">
           Supabase is not connected yet, so listings cannot be saved. See the README to finish setup.
         </p>
       ) : (

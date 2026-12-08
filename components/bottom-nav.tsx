@@ -9,7 +9,6 @@ const ITEMS = [
   { href: "/safety", label: "Safety", Icon: ShieldIcon },
 ];
 
-
 /** Thumb-reach navigation for phones; hidden from md upwards. */
 export function BottomNav() {
   return (

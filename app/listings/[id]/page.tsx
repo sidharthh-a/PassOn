@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactSellerButton } from "@/components/contact-seller-button";
 import { ReportButton } from "@/components/report-button";
-import { ClockIcon, PencilIcon, ShieldIcon, SparkIcon, TicketIcon } from "@/components/icons";
+import { CheckIcon, PencilIcon, ShieldIcon, SparkIcon, TicketIcon } from "@/components/icons";
 import { CATEGORY_META, formatEventDate, formatPostedAgo, formatPrice, isUpcoming } from "@/lib/format";
 import { getListingById } from "@/lib/listings";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -45,13 +45,13 @@ export default async function ListingPage({ params, searchParams }: Props) {
       </Link>
 
       {created && isOwner && (
-        <p className="rounded-xl border border-brand/25 bg-brand-soft/70 p-3 text-sm" role="status">
+        <p className="notice-success" role="status">
           Your pass is live. Share the link with friends or wait for a buyer to contact you.
         </p>
       )}
 
       {isOwner && (
-        <p className="rounded-xl border border-accent/40 bg-accent-soft p-3 text-sm">
+        <p className="notice">
           This is your listing.{" "}
           <Link href={`/dashboard/listings/${listing.id}/edit`} className="link">
             Edit it
@@ -92,17 +92,17 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-line bg-surface-2/60 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+              <p className="eyebrow">
                 {listing.category === "movie" || listing.category === "event" ? "Show time" : "Departs"}
               </p>
               <p className="mt-1 text-sm font-semibold">{formatEventDate(listing.event_at)}</p>
             </div>
             <div className="rounded-xl border border-line bg-surface-2/60 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Asking price</p>
+              <p className="eyebrow">Asking price</p>
               <p className="mt-1 text-sm font-semibold text-brand">{formatPrice(listing.price)}</p>
             </div>
             <div className="rounded-xl border border-line bg-surface-2/60 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Posted</p>
+              <p className="eyebrow">Posted</p>
               <p className="mt-1 text-sm font-semibold">{formatPostedAgo(listing.created_at)}</p>
             </div>
           </div>
@@ -165,7 +165,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
             "Train tickets cannot be officially transferred. Never agree to an informal name change.",
           ].map((tip) => (
             <li key={tip} className="flex gap-2">
-              <ClockIcon className="mt-0.5 size-4 shrink-0 text-brand/70" aria-hidden />
+              <CheckIcon className="mt-0.5 size-4 shrink-0 text-brand/70" aria-hidden />
               <span>{tip}</span>
             </li>
           ))}

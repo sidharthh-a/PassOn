@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/listings";
 import { CATEGORIES, type Category, type Listing } from "@/lib/types";
 import { CATEGORY_META, toDateTimeLocalValue } from "@/lib/format";
-import { validateListingInput, type FieldErrors } from "@/lib/validation";
+import { readListingForm, validateListingInput, type FieldErrors } from "@/lib/validation";
 
 const initialState: ActionState = {};
 
@@ -48,16 +48,7 @@ export function ListingForm({
       noValidate
       onSubmit={(event) => {
         const form = event.currentTarget;
-        const formData = new FormData(form);
-        const result = validateListingInput({
-          title: String(formData.get("title") ?? ""),
-          category: String(formData.get("category") ?? ""),
-          route: String(formData.get("route") ?? ""),
-          eventAt: String(formData.get("eventAt") ?? ""),
-          price: String(formData.get("price") ?? ""),
-          note: String(formData.get("note") ?? ""),
-          whatsapp: String(formData.get("whatsapp") ?? ""),
-        });
+        const result = validateListingInput(readListingForm(new FormData(form)));
         if (!result.ok) {
           event.preventDefault();
           setClientErrors(result.errors);

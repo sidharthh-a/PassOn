@@ -63,7 +63,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {(q || date || category !== "all") && (
         <p className="text-xs text-muted">
           Showing {listings.length} result{listings.length === 1 ? "" : "s"}
-          {category !== "all" ? ` in ${CATEGORY_META[category as Category].plural}` : ""}
+          {category !== "all" ? ` in ${CATEGORY_META[category].plural}` : ""}
           {q ? ` for “${q}”` : ""}
           {date ? ` on ${date}` : ""}.
         </p>

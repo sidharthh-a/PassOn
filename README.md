@@ -202,7 +202,7 @@ components/                    UI: cards, forms, filters, nav, sponsor slot…
 lib/
   validation.ts                Shared client + server validation
   listings.ts                  Read queries and admin reads
-  supabase/                    Browser, server and config clients
+  supabase/                    Server and config clients
   actions/                     Server actions (listings, reports, admin, auth)
 supabase/schema.sql            Tables, RLS, privacy grants, RPCs
 scripts/seed.mjs               Sample data

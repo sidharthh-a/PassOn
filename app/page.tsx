@@ -30,6 +30,23 @@ export default async function HomePage() {
   const featured = listings.find((listing) => listing.is_boosted) ?? listings[0];
   const liveCount = listings.length;
 
+  // The hero shows the top live pass, or a sample stub before anything is posted.
+  const ticket = featured
+    ? {
+        label: CATEGORY_META[featured.category].label,
+        title: featured.title,
+        route: featured.route,
+        when: formatEventDate(featured.event_at),
+        price: formatPrice(featured.price),
+      }
+    : {
+        label: "Sample pass",
+        title: "Two sleeper seats, KTR to Egmore",
+        route: "Kattankulathur (KTR) → Egmore",
+        when: "Tomorrow · 9:20 pm",
+        price: "₹240",
+      };
+
   return (
     <div className="space-y-12 pb-16">
       {/* ---------------------------------------------------------------- hero */}
@@ -73,30 +90,22 @@ export default async function HomePage() {
               <div className="flex items-center justify-between border-b border-dashed border-line px-5 py-3">
                 <span className="badge bg-brand-soft text-brand">
                   <SparkIcon className="size-3" aria-hidden />
-                  {featured ? CATEGORY_META[featured.category].label : "Sample pass"}
+                  {ticket.label}
                 </span>
                 <span className="text-xs text-muted">PassOn KTR</span>
               </div>
               <div className="px-5 py-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Passing on</p>
-                <p className="mt-1 text-lg font-bold leading-snug">
-                  {featured ? featured.title : "Two sleeper seats, KTR to Egmore"}
-                </p>
-                <p className="mt-1 text-sm text-muted">
-                  {featured ? featured.route : "Kattankulathur (KTR) → Egmore"}
-                </p>
+                <p className="mt-1 text-lg font-bold leading-snug">{ticket.title}</p>
+                <p className="mt-1 text-sm text-muted">{ticket.route}</p>
                 <div className="mt-4 flex items-end justify-between gap-3 border-t border-line pt-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Departs</p>
-                    <p className="text-sm font-medium">
-                      {featured ? formatEventDate(featured.event_at) : "Tomorrow · 9:20 pm"}
-                    </p>
+                    <p className="eyebrow">Departs</p>
+                    <p className="text-sm font-medium">{ticket.when}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Asking</p>
-                    <p className="text-xl font-black text-brand">
-                      {featured ? formatPrice(featured.price) : "₹240"}
-                    </p>
+                    <p className="eyebrow">Asking</p>
+                    <p className="text-xl font-black text-brand">{ticket.price}</p>
                   </div>
                 </div>
               </div>

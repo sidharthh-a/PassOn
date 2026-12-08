@@ -120,54 +120,35 @@ export async function getMyListings(): Promise<Listing[]> {
   return (data as unknown as RawListing[]).map(mapListing);
 }
 
-export async function getMyProfile(): Promise<MyProfile | null> {
+/** Single-row RPC reads share the same "not configured or failed → null" guard. */
+async function readRpc<T>(fn: string, args?: Record<string, unknown>): Promise<T | null> {
   const supabase = await createServerSupabase();
   if (!supabase) return null;
   try {
-    const { data, error } = await supabase.rpc("get_my_profile");
-    if (error || !data) return null;
-    return data as MyProfile;
+    const { data, error } = await supabase.rpc(fn, args);
+    return error || data == null ? null : (data as T);
   } catch {
     return null;
   }
 }
 
+export async function getMyProfile(): Promise<MyProfile | null> {
+  return readRpc<MyProfile>("get_my_profile");
+}
+
 /** The seller's own number, only returned to the owner — used to prefill the edit form. */
 export async function getMyListingWhatsapp(listingId: string): Promise<string | null> {
-  const supabase = await createServerSupabase();
-  if (!supabase) return null;
   if (!/^[0-9a-f-]{36}$/i.test(listingId)) return null;
-  try {
-    const { data, error } = await supabase.rpc("get_my_listing_whatsapp", { p_listing: listingId });
-    if (error || typeof data !== "string") return null;
-    return data;
-  } catch {
-    return null;
-  }
+  const whatsapp = await readRpc<string>("get_my_listing_whatsapp", { p_listing: listingId });
+  return typeof whatsapp === "string" ? whatsapp : null;
 }
 
 /* ------------------------------- admin data ------------------------------- */
 
 export async function getAdminReports(): Promise<ReportRow[]> {
-  const supabase = await createServerSupabase();
-  if (!supabase) return [];
-  try {
-    const { data, error } = await supabase.rpc("admin_list_reports");
-    if (error || !data) return [];
-    return data as ReportRow[];
-  } catch {
-    return [];
-  }
+  return (await readRpc<ReportRow[]>("admin_list_reports")) ?? [];
 }
 
 export async function getAdminListings(): Promise<AdminListingRow[]> {
-  const supabase = await createServerSupabase();
-  if (!supabase) return [];
-  try {
-    const { data, error } = await supabase.rpc("admin_list_listings");
-    if (error || !data) return [];
-    return data as AdminListingRow[];
-  } catch {
-    return [];
-  }
+  return (await readRpc<AdminListingRow[]>("admin_list_listings")) ?? [];
 }

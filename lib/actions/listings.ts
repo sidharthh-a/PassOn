@@ -3,8 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { MAX_LISTINGS_PER_DAY, validateListingInput, type FieldErrors } from "@/lib/validation";
-import type { ListingFormValues } from "@/lib/validation";
+import {
+  MAX_LISTINGS_PER_DAY,
+  cleanText,
+  readListingForm,
+  validateListingInput,
+  type FieldErrors,
+} from "@/lib/validation";
 
 export type ActionState = {
   error?: string;
@@ -15,16 +20,12 @@ export type ActionState = {
 const NOT_CONFIGURED =
   "The site is not connected to Supabase yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local, then restart the server.";
 
-function readForm(formData: FormData): ListingFormValues {
-  return {
-    title: String(formData.get("title") ?? ""),
-    category: String(formData.get("category") ?? ""),
-    route: String(formData.get("route") ?? ""),
-    eventAt: String(formData.get("eventAt") ?? ""),
-    price: String(formData.get("price") ?? ""),
-    note: String(formData.get("note") ?? ""),
-    whatsapp: String(formData.get("whatsapp") ?? ""),
-  };
+/** Refresh every surface that lists passes; the detail page only when it is affected. */
+function refreshListingViews(listingId?: string) {
+  revalidatePath("/");
+  revalidatePath("/browse");
+  revalidatePath("/dashboard");
+  if (listingId) revalidatePath(`/listings/${listingId}`);
 }
 
 /** Turns Postgres/PostgREST errors into something a student can act on. */
@@ -53,7 +54,7 @@ export async function createListingAction(_prev: ActionState, formData: FormData
   const auth = await requireSeller();
   if (!auth.supabase || !auth.user) return { error: auth.error ?? "Please sign in to continue." };
 
-  const parsed = validateListingInput(readForm(formData));
+  const parsed = validateListingInput(readListingForm(formData));
   if (!parsed.ok) return { fieldErrors: parsed.errors };
 
   // App-level rate limit (the database trigger enforces the same rule again).
@@ -82,9 +83,7 @@ export async function createListingAction(_prev: ActionState, formData: FormData
 
   if (error) return { error: friendlyDbError(error.message) };
 
-  revalidatePath("/");
-  revalidatePath("/browse");
-  revalidatePath("/dashboard");
+  refreshListingViews();
   redirect(`/listings/${data.id}?created=1`);
 }
 
@@ -95,7 +94,7 @@ export async function updateListingAction(_prev: ActionState, formData: FormData
   const id = String(formData.get("id") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: "That listing could not be found." };
 
-  const parsed = validateListingInput(readForm(formData));
+  const parsed = validateListingInput(readListingForm(formData));
   if (!parsed.ok) return { fieldErrors: parsed.errors };
 
   const { data, error } = await auth.supabase
@@ -108,10 +107,7 @@ export async function updateListingAction(_prev: ActionState, formData: FormData
   if (error) return { error: friendlyDbError(error.message) };
   if (!data || data.length === 0) return { error: "That listing could not be found, or it is not yours." };
 
-  revalidatePath("/");
-  revalidatePath("/browse");
-  revalidatePath("/dashboard");
-  revalidatePath(`/listings/${id}`);
+  refreshListingViews(id);
   redirect(`/dashboard?updated=1`);
 }
 
@@ -128,10 +124,7 @@ export async function markListingSoldAction(formData: FormData): Promise<void> {
     .eq("id", id)
     .eq("seller_id", auth.user.id);
 
-  revalidatePath("/");
-  revalidatePath("/browse");
-  revalidatePath("/dashboard");
-  revalidatePath(`/listings/${id}`);
+  refreshListingViews(id);
 }
 
 export async function deleteListingAction(formData: FormData): Promise<void> {
@@ -143,9 +136,7 @@ export async function deleteListingAction(formData: FormData): Promise<void> {
 
   await auth.supabase.from("listings").delete().eq("id", id).eq("seller_id", auth.user.id);
 
-  revalidatePath("/");
-  revalidatePath("/browse");
-  revalidatePath("/dashboard");
+  refreshListingViews();
 }
 
 export async function toggleBoostAction(formData: FormData): Promise<void> {
@@ -162,19 +153,14 @@ export async function toggleBoostAction(formData: FormData): Promise<void> {
     .eq("id", id)
     .eq("seller_id", auth.user.id);
 
-  revalidatePath("/");
-  revalidatePath("/browse");
-  revalidatePath("/dashboard");
+  refreshListingViews();
 }
 
 export async function updateProfileAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const auth = await requireSeller();
   if (!auth.supabase || !auth.user) return { error: auth.error ?? "Please sign in to continue." };
 
-  const displayName = String(formData.get("displayName") ?? "")
-    .replace(/[\u0000-\u001f\u007f]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  const displayName = cleanText(formData.get("displayName"));
 
   if (displayName.length < 2) return { fieldErrors: { displayName: "Use at least 2 characters." } };
   if (displayName.length > 40) return { fieldErrors: { displayName: "Keep it under 40 characters." } };

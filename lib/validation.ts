@@ -60,6 +60,20 @@ export function formatWhatsappForOwner(stored: string): string {
   return `+91 ${local.slice(0, 5)} ${local.slice(5)}`;
 }
 
+/** Reads the listing form's fields, so the client form and server action agree on names. */
+export function readListingForm(formData: FormData): ListingFormValues {
+  const read = (key: string) => String(formData.get(key) ?? "");
+  return {
+    title: read("title"),
+    category: read("category"),
+    route: read("route"),
+    eventAt: read("eventAt"),
+    price: read("price"),
+    note: read("note"),
+    whatsapp: read("whatsapp"),
+  };
+}
+
 export function isValidCategory(value: unknown): value is Category {
   return typeof value === "string" && (CATEGORIES as readonly string[]).includes(value);
 }

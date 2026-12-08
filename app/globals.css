@@ -128,6 +128,23 @@
     @apply mt-1.5 flex items-start gap-1 text-xs font-medium text-danger;
   }
 
+  /* Small all-caps label above a value (stats, ticket fields, card meta). */
+  .eyebrow {
+    @apply text-[10px] font-semibold uppercase tracking-wider text-muted;
+  }
+
+  .notice {
+    @apply rounded-xl border border-accent/40 bg-accent-soft p-3 text-sm;
+  }
+
+  .notice-success {
+    @apply rounded-xl border border-brand/25 bg-brand-soft/70 p-3 text-sm;
+  }
+
+  .callout {
+    @apply rounded-2xl border border-brand/25 bg-brand-soft/70 p-4 text-sm;
+  }
+
   .chip {
     @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-medium text-muted transition hover:border-brand/40 hover:text-ink;
   }

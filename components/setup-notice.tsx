@@ -4,7 +4,7 @@
  */
 export function SetupNotice() {
   return (
-    <div className="rounded-2xl border border-accent/40 bg-accent-soft p-4 text-sm leading-relaxed">
+    <div className="notice leading-relaxed">
       <p className="font-semibold">Database not connected yet</p>
       <p className="mt-1 text-ink/80">
         Copy <code className="rounded bg-surface/70 px-1 py-0.5 text-xs">.env.example</code> to{" "}

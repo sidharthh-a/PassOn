@@ -32,7 +32,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
         </div>
         <div className="shrink-0 text-right">
           <p className="text-lg font-bold tabular-nums">{formatPrice(listing.price)}</p>
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted">asking</p>
+          <p className="eyebrow">asking</p>
         </div>
       </div>
 

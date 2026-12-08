@@ -79,13 +79,16 @@ export default async function AdminPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          ["Open reports", openReports.length],
-          ["Live listings", listings.filter((listing) => listing.status === "active").length],
-          ["Sellers", sellers.length],
-        ].map(([label, value]) => (
-          <div key={String(label)} className="card p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">{label}</p>
-            <p className="mt-1 text-2xl font-black">{value}</p>
+          { label: "Open reports", value: openReports.length },
+          {
+            label: "Live listings",
+            value: listings.filter((listing) => listing.status === "active").length,
+          },
+          { label: "Sellers", value: sellers.length },
+        ].map((stat) => (
+          <div key={stat.label} className="card p-4">
+            <p className="eyebrow">{stat.label}</p>
+            <p className="mt-1 text-2xl font-black">{stat.value}</p>
           </div>
         ))}
       </div>

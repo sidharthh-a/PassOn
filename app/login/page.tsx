@@ -46,7 +46,7 @@ export default async function LoginPage({
           {isSupabaseConfigured() ? (
             <LoginForm next={next} linkError={linkError} />
           ) : (
-            <p className="rounded-xl border border-accent/40 bg-accent-soft p-3 text-sm">
+            <p className="notice">
               Sign-in is disabled because Supabase is not connected yet. Add your keys to{" "}
               <code className="text-xs">.env.local</code> and restart the dev server.
             </p>

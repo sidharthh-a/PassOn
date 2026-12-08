@@ -14,6 +14,7 @@ import { CATEGORY_META, formatEventDate, formatPrice, isUpcoming } from "@/lib/f
 import { getMyListings, getMyProfile } from "@/lib/listings";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { MAX_LISTINGS_PER_DAY } from "@/lib/validation";
 
 export const metadata: Metadata = {
   title: "Your dashboard",
@@ -52,13 +53,13 @@ export default async function DashboardPage({
       </header>
 
       {updated && (
-        <p className="rounded-xl border border-brand/25 bg-brand-soft/70 p-3 text-sm" role="status">
+        <p className="notice-success" role="status">
           Listing updated.
         </p>
       )}
 
       {!isSupabaseConfigured() && (
-        <p className="rounded-xl border border-accent/40 bg-accent-soft p-3 text-sm">
+        <p className="notice">
           Supabase is not connected yet, so saving is disabled. See the README for setup.
         </p>
       )}
@@ -89,16 +90,16 @@ export default async function DashboardPage({
 
         <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4 text-center">
           <div>
-            <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted">Live</dt>
+            <dt className="eyebrow">Live</dt>
             <dd className="text-lg font-bold">{live.length}</dd>
           </div>
           <div>
-            <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted">Finished</dt>
+            <dt className="eyebrow">Finished</dt>
             <dd className="text-lg font-bold">{past.length}</dd>
           </div>
           <div>
-            <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted">Limit / day</dt>
-            <dd className="text-lg font-bold">5</dd>
+            <dt className="eyebrow">Limit / day</dt>
+            <dd className="text-lg font-bold">{MAX_LISTINGS_PER_DAY}</dd>
           </div>
         </dl>
       </section>

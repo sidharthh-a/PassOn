@@ -57,7 +57,7 @@ export default function SafetyPage() {
         </p>
       </header>
 
-      <div className="flex items-start gap-3 rounded-2xl border border-brand/25 bg-brand-soft/70 p-4">
+      <div className="callout flex items-start gap-3">
         <ShieldIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
         <p className="text-sm leading-relaxed">
           <strong className="font-semibold">The one rule:</strong> never send money to someone you have not met,

@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <p className="mt-2 text-sm text-muted">Last updated: {UPDATED}</p>
       </header>
 
-      <div className="rounded-2xl border border-brand/25 bg-brand-soft/70 p-4 text-sm leading-relaxed">
+      <div className="callout leading-relaxed">
         <p className="mt-0">
           <strong>The short version:</strong> we store your email to sign you in, the listing details you
           type, and your WhatsApp number so a signed-in buyer can reach you. Your number is never shown on a

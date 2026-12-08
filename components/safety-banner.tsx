@@ -5,7 +5,7 @@ import { ShieldIcon } from "./icons";
 export function SafetyBanner({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`flex items-start gap-3 rounded-2xl border border-brand/25 bg-brand-soft/70 p-4 text-sm ${className}`}
+      className={`callout flex items-start gap-3 ${className}`}
       role="note"
     >
       <ShieldIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
