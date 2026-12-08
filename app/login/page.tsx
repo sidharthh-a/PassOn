@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { LoginForm } from "@/components/login-form";
+import { TicketIcon } from "@/components/icons";
+import { getCurrentUser } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to PassOn KTR with a one-time email code.",
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; error?: string }>;
+}) {
+  const params = await searchParams;
+  const next = params.next?.startsWith("/") && !params.next.startsWith("//") ? params.next : "/dashboard";
+  const user = await getCurrentUser();
+  if (user) redirect(next);
+
+  const linkError =
+    params.error === "link-expired"
+      ? "That sign-in link has expired. Request a new code below."
+      : params.error === "not-configured"
+        ? "Sign-in is unavailable until Supabase is connected."
+        : undefined;
+
+  return (
+    <div className="shell flex min-h-[70vh] max-w-md flex-col justify-center py-10">
+      <div className="card p-6 sm:p-8">
+        <span className="grid size-11 place-items-center rounded-xl bg-brand-soft text-brand">
+          <TicketIcon className="size-6" aria-hidden />
+        </span>
+        <h1 className="mt-4 text-2xl font-black tracking-tight">Sign in to PassOn KTR</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">
+          You need an account to contact a seller, post a pass, or report a listing. Browsing stays open to
+          everyone.
+        </p>
+
+        <div className="mt-6">
+          {isSupabaseConfigured() ? (
+            <LoginForm next={next} linkError={linkError} />
+          ) : (
+            <p className="rounded-xl border border-accent/40 bg-accent-soft p-3 text-sm">
+              Sign-in is disabled because Supabase is not connected yet. Add your keys to{" "}
+              <code className="text-xs">.env.local</code> and restart the dev server.
+            </p>
+          )}
+        </div>
+
+        <p className="mt-6 text-center text-xs leading-relaxed text-muted">
+          By signing in you agree to the{" "}
+          <Link href="/terms" className="link">
+            terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="link">
+            privacy policy
+          </Link>
+          . We never show your number publicly.
+        </p>
+      </div>
+    </div>
+  );
+}

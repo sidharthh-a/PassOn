@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/* Class-based dark mode so the choice survives reloads. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Brand palette: warm paper + deep teal, with amber for boosted listings.
+   Everything else is neutral so listings stay the loudest thing on screen.
+   --------------------------------------------------------------------------- */
+:root {
+  --paper: #f8f5f0;
+  --surface: #ffffff;
+  --surface-2: #f1ede5;
+  --line: #e4ded2;
+  --ink: #14201c;
+  --muted: #5f6d67;
+  --brand: #0f766e;
+  --brand-ink: #ffffff;
+  --brand-soft: #dff1ed;
+  --accent: #b45309;
+  --accent-soft: #fdf0d5;
+  --danger: #b91c1c;
+  --danger-soft: #fdeaea;
+}
+
+.dark {
+  --paper: #0b1110;
+  --surface: #121b19;
+  --surface-2: #18221f;
+  --line: #26332e;
+  --ink: #edf4f1;
+  --muted: #94a49d;
+  --brand: #34d3bd;
+  --brand-ink: #04211d;
+  --brand-soft: #103b34;
+  --accent: #fbbf24;
+  --accent-soft: #33280d;
+  --danger: #f87171;
+  --danger-soft: #351a1a;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--ink);
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
+  .card-hover {
+    @apply transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_10px_30px_-18px_rgba(15,118,110,0.55)];
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink transition hover:opacity-90 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand/50 hover:bg-surface-2 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60;
+  }
+
+  .btn-ghost {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface-2 hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2 text-sm font-semibold text-danger transition hover:bg-danger/15;
+  }
+
+  .input {
+    @apply block w-full min-h-11 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+
+  .hint {
+    @apply mt-1.5 text-xs leading-relaxed text-muted;
+  }
+
+  .error-text {
+    @apply mt-1.5 flex items-start gap-1 text-xs font-medium text-danger;
+  }
+
+  .chip {
+    @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-medium text-muted transition hover:border-brand/40 hover:text-ink;
+  }
+
+  .chip-active {
+    @apply border-brand bg-brand-soft text-brand;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-surface-2;
+  }
+
+  .link {
+    @apply font-medium text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand;
+  }
+
+  .legal h2 {
+    @apply mt-9 text-lg font-semibold text-ink;
+  }
+
+  .legal h3 {
+    @apply mt-6 text-base font-semibold text-ink;
+  }
+
+  .legal p,
+  .legal li {
+    @apply mt-3 text-[15px] leading-relaxed text-muted;
+  }
+
+  .legal ul {
+    @apply mt-3 list-disc space-y-2 pl-5;
+  }
+
+  .legal strong {
+    @apply font-semibold text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

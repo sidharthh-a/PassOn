@@ -1,0 +1,124 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CheckIcon, ShieldIcon } from "@/components/icons";
+import type { Category } from "@/lib/types";
+
+export const metadata: Metadata = {
+  title: "Safety tips",
+  description: "How to buy and sell spare tickets around Kattankulathur without getting scammed.",
+};
+
+const RULES = [
+  {
+    title: "Meet somewhere public",
+    body: "The KTR station, the main gate, a busy cafe. Never hand over money in a hostel room or a car park.",
+  },
+  {
+    title: "See the ticket first",
+    body: "Ask for a screenshot or the live booking before you pay. Match the date, time, seat and passenger name.",
+  },
+  {
+    title: "Never pay the full amount in advance",
+    body: "Pay in person after checking. For larger amounts, split it — part on handover, or use a UPI request you can dispute.",
+  },
+  {
+    title: "Keep the conversation on WhatsApp",
+    body: "It gives you a record. If someone insists on moving to another app or asks for gift cards, walk away.",
+  },
+  {
+    title: "Tell someone where you are going",
+    body: "A friend, a roommate, whoever. Share the listing link with them before you meet.",
+  },
+  {
+    title: "Report anything that feels off",
+    body: "Every listing has a report link. Moderators review reports and can remove listings and sellers.",
+  },
+];
+
+const CATEGORY_NOTES: Record<Category, string> = {
+  train:
+    "Train tickets are tied to a passenger name and cannot be resold or informally name-changed. Only offer a seat if you can genuinely travel with the buyer or complete the change through IRCTC's official rules.",
+  bus: "Private bus tickets can sometimes be transferred by contacting the operator. Check with the bus company before you promise anything.",
+  movie:
+    "Most cinemas allow entry with a transferred QR code but may ask for ID. Send the screenshot only after payment.",
+  event:
+    "College fests often check ID against the pass. Confirm the organiser's transfer rules before you buy a fest pass.",
+};
+
+export default function SafetyPage() {
+  return (
+    <div className="shell max-w-3xl space-y-8 py-10 pb-16">
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-wider text-brand">Safety</p>
+        <h1 className="mt-2 text-3xl font-black tracking-tight">Pass it on without getting burned</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">
+          PassOn KTR is a noticeboard. We do not hold money, check tickets, or stand between you and the other
+          person. These rules are short on purpose — read them once before your first deal.
+        </p>
+      </header>
+
+      <div className="flex items-start gap-3 rounded-2xl border border-brand/25 bg-brand-soft/70 p-4">
+        <ShieldIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
+        <p className="text-sm leading-relaxed">
+          <strong className="font-semibold">The one rule:</strong> never send money to someone you have not met,
+          for a ticket you have not seen.
+        </p>
+      </div>
+
+      <section aria-labelledby="rules-heading">
+        <h2 id="rules-heading" className="text-xl font-bold">
+          Six habits that prevent almost every scam
+        </h2>
+        <ul className="mt-4 space-y-3">
+          {RULES.map((rule) => (
+            <li key={rule.title} className="card flex gap-3 p-4">
+              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
+                <CheckIcon className="size-4" aria-hidden />
+              </span>
+              <div>
+                <h3 className="font-semibold">{rule.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{rule.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="category-heading">
+        <h2 id="category-heading" className="text-xl font-bold">
+          By ticket type
+        </h2>
+        <div className="mt-4 space-y-3">
+          {(Object.keys(CATEGORY_NOTES) as Category[]).map((category) => (
+            <div key={category} className="card p-4">
+              <h3 className="font-semibold capitalize">{category === "event" ? "Event / fest pass" : category}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{CATEGORY_NOTES[category]}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="card space-y-3 p-5">
+        <h2 className="text-lg font-bold">If something goes wrong</h2>
+        <p className="text-sm leading-relaxed text-muted">
+          Report the listing from its page — moderators see every report. If money was lost, contact your bank
+          or UPI app immediately and file a complaint with the cyber crime helpline (1930). PassOn KTR cannot
+          recover payments, but we can remove a seller from the board.
+        </p>
+        <p className="text-sm text-muted">
+          Prices are set by students, not by us. A listing on PassOn KTR is not a{" "}
+          <Link href="/terms" className="link">
+            guarantee of anything
+          </Link>
+          .
+        </p>
+      </section>
+
+      <div className="text-center">
+        <Link href="/browse" className="btn-primary">
+          Back to browsing
+        </Link>
+      </div>
+    </div>
+  );
+}
