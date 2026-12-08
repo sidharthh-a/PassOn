@@ -30,11 +30,15 @@ export async function requestOtpAction(_prev: AuthState, formData: FormData): Pr
   const email = validateEmail(formData.get("email"));
   if (!email) return { fieldErrors: { email: "Enter a valid email address." } };
 
+  // Carry the destination through the emailed link so it survives Supabase's redirect.
+  const next = safeNext(formData.get("next"));
+  const callback = `${siteUrl()}/auth/callback?next=${encodeURIComponent(next)}`;
+
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
       shouldCreateUser: true,
-      emailRedirectTo: `${siteUrl()}/auth/callback`,
+      emailRedirectTo: callback,
     },
   });
 
@@ -47,7 +51,7 @@ export async function requestOtpAction(_prev: AuthState, formData: FormData): Pr
 
   return {
     sentTo: email,
-    success: "Check your inbox — we sent a 6-digit code (and a sign-in link).",
+    success: "Check your inbox — tap the sign-in link, or enter the 6-digit code from the email.",
   };
 }
 

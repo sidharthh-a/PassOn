@@ -24,8 +24,8 @@ export default async function LoginPage({
   if (user) redirect(next);
 
   const linkError =
-    params.error === "link-expired"
-      ? "That sign-in link has expired. Request a new code below."
+    params.error === "link-expired" || params.error === "link-failed"
+      ? "That sign-in link did not work. It may have expired, already been used, or been opened in a different browser — open the newest link in the browser where you asked for it, or enter the 6-digit code below."
       : params.error === "not-configured"
         ? "Sign-in is unavailable until Supabase is connected."
         : undefined;

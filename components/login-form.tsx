@@ -21,10 +21,11 @@ function Submit({ label, pendingLabel }: { label: string; pendingLabel: string }
 export function LoginForm({ next, linkError }: { next: string; linkError?: string }) {
   const [requestState, requestAction] = useActionState(requestOtpAction, initialState);
   const [verifyState, verifyAction] = useActionState(verifyOtpAction, initialState);
-  const [emailOverride, setEmailOverride] = useState<string | null>(null);
+  // "Use a different email" hides the code step until the next send completes.
+  const [dismissed, setDismissed] = useState<AuthState | null>(null);
 
-  const email = emailOverride ?? requestState.sentTo ?? "";
-  const showingCode = Boolean(email);
+  const email = requestState.sentTo ?? "";
+  const showingCode = Boolean(email) && dismissed !== requestState;
 
   if (showingCode) {
     return (
@@ -32,8 +33,8 @@ export function LoginForm({ next, linkError }: { next: string; linkError?: strin
         <div className="rounded-xl border border-brand/25 bg-brand-soft/60 p-3 text-sm">
           <p className="font-medium text-ink">Code sent to {email}</p>
           <p className="mt-0.5 text-xs text-muted">
-            Check your spam folder if it does not arrive within a minute. The email also contains a sign-in
-            link.
+            Check your spam folder if it does not arrive within a minute. Tap the link in the email, or type
+            the code above. The code and link work once and expire in an hour.
           </p>
         </div>
 
@@ -76,12 +77,9 @@ export function LoginForm({ next, linkError }: { next: string; linkError?: strin
         <button
           type="button"
           className="btn-ghost mx-auto text-xs"
-          onClick={() => {
-            setEmailOverride("");
-            setEmailOverride(null);
-          }}
+          onClick={() => setDismissed(requestState)}
         >
-          Use a different email
+          Use a different email or resend
         </button>
       </div>
     );
