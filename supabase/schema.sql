@@ -105,8 +105,11 @@ as $$
 declare
   base_name text;
 begin
+  -- Google sign-in sends full_name/name; email sign-up sends display_name.
   base_name := coalesce(
     nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
     split_part(coalesce(new.email, 'student'), '@', 1)
   );
   base_name := left(base_name, 40);

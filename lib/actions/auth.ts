@@ -1,79 +1,43 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/supabase/config";
-import { cleanText, validateEmail } from "@/lib/validation";
+import { NEXT_COOKIE, NEXT_COOKIE_MAX_AGE, safeNextPath } from "@/lib/auth/next";
 
-export type AuthState = {
-  error?: string;
-  fieldErrors?: Record<string, string>;
-  sentTo?: string;
-  success?: string;
-};
+/**
+ * Start the Google OAuth 2.0 sign-in. New users get an account on first sign-in,
+ * so login and signup are the same button.
+ */
+export async function signInWithGoogleAction(formData: FormData): Promise<void> {
+  const next = safeNextPath(formData.get("next"));
 
-function safeNext(value: FormDataEntryValue | null): string {
-  const next = String(value ?? "");
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
-}
-
-export async function requestOtpAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const supabase = await createServerSupabase();
-  if (!supabase) {
-    return {
-      error:
-        "Sign-in needs Supabase. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and restart.",
-    };
-  }
+  if (!supabase) redirect("/login?error=not-configured");
 
-  const email = validateEmail(formData.get("email"));
-  if (!email) return { fieldErrors: { email: "Enter a valid email address." } };
-
-  // Carry the destination through the emailed link so it survives Supabase's redirect.
-  const next = safeNext(formData.get("next"));
-  const callback = `${siteUrl()}/auth/callback?next=${encodeURIComponent(next)}`;
-
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      shouldCreateUser: true,
-      emailRedirectTo: callback,
-    },
+  // Remember where to land after Google sends the visitor back.
+  const cookieStore = await cookies();
+  cookieStore.set(NEXT_COOKIE, next, {
+    maxAge: NEXT_COOKIE_MAX_AGE,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
   });
 
-  if (error) {
-    if (/rate limit|too many/i.test(error.message)) {
-      return { error: "Too many attempts. Please wait a minute and try again." };
-    }
-    return { error: "We could not send the code. Please try again in a moment." };
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${siteUrl()}/auth/callback` },
+  });
+
+  if (error || !data.url) {
+    cookieStore.delete(NEXT_COOKIE);
+    redirect("/login?error=oauth-unavailable");
   }
 
-  return {
-    sentTo: email,
-    success: "Check your inbox — tap the sign-in link, or enter the 6-digit code from the email.",
-  };
-}
-
-export async function verifyOtpAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const supabase = await createServerSupabase();
-  if (!supabase) return { error: "Sign-in needs Supabase to be configured." };
-
-  const email = validateEmail(formData.get("email"));
-  const token = cleanText(formData.get("token")).replace(/\s/g, "");
-  const next = safeNext(formData.get("next"));
-
-  if (!email) return { error: "Start again with your email address." };
-  if (!/^\d{6}$/.test(token)) return { fieldErrors: { token: "Enter the 6-digit code from the email." } };
-
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-  if (error) {
-    if (/expired/i.test(error.message)) return { error: "That code has expired. Request a fresh one." };
-    return { fieldErrors: { token: "That code did not work. Check the digits and try again." } };
-  }
-
-  revalidatePath("/", "layout");
-  redirect(next);
+  redirect(data.url);
 }
 
 export async function signOutAction(): Promise<void> {

@@ -76,26 +76,30 @@ Restart `npm run dev` after changing `.env.local`.
 
 ---
 
-## 3. Email OTP sign-in
+## 3. Google sign-in (OAuth 2.0)
 
-Sign-in uses a one-time code, so there are no passwords to manage.
+Sign-in uses Google, so there are no passwords or sign-in emails to manage. New
+users get an account on their first sign-in.
 
-1. In Supabase: **Authentication → Providers → Email** is enabled by default.
-2. The default magic-link email works out of the box. To show the **6-digit
-   code** in the email as well (the login page asks for it), edit
-   **Authentication → Email Templates → Magic Link** and add:
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials),
+   create an **OAuth client ID** of type **Web application**.
+2. Add this **Authorized redirect URI** (use your own project ref):
 
-   ```html
-   <p>Your PassOn KTR code: <strong>{{ .Token }}</strong></p>
+   ```text
+   https://<project-ref>.supabase.co/auth/v1/callback
    ```
 
-   Keep the `{{ .ConfirmationURL }}` link too — both paths work: paste the code,
-   or click the link (handled by `/auth/callback`).
-3. For local testing, set **Authentication → URL Configuration → Site URL** to
-   `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the
-   redirect allow-list. On Vercel, use your deployed domain instead.
-4. Supabase's built-in email sender is rate limited and meant for testing. For
-   real traffic, configure custom SMTP under **Authentication → SMTP**.
+3. In Supabase: **Authentication → Providers → Google** → enable it and paste
+   the client ID and client secret from step 1.
+4. In **Authentication → URL Configuration**, set **Site URL** to your domain and
+   add `<your-domain>/auth/callback` to the redirect allow-list. For example
+   `http://localhost:3000/auth/callback` and
+   `https://passon-ktr.vercel.app/auth/callback`.
+
+After Google sends the visitor back, `/auth/callback` swaps the code for a
+session cookie and forwards them to the page they wanted. That destination waits
+in a short-lived `passon_next` cookie, so the redirect URI stays free of query
+parameters.
 
 ---
 
@@ -110,7 +114,8 @@ one reported so the moderation queue is not empty). It reads credentials from
 `.env.local`, needs the service-role key, and can be run repeatedly — it
 replaces only the demo listings.
 
-Demo accounts (password `PassOnDemo!2026`, or just sign in with the email code):
+Demo accounts (password `PassOnDemo!2026` — the site signs in with Google, so use
+`supabase.auth.signInWithPassword` from a script to test these):
 
 | Email | Role |
 | --- | --- |
@@ -118,11 +123,8 @@ Demo accounts (password `PassOnDemo!2026`, or just sign in with the email code):
 | `arun@passonktr.test` | verified seller |
 | `divya@passonktr.test`, `farhan@passonktr.test`, `meera@passonktr.test` | sellers |
 
-Using Supabase's built-in email sandbox, delivery only works to addresses that
-belong to your Supabase project members. For arbitrary demo addresses, add
-custom SMTP or use the password above. (The login page is OTP-only; the demo
-password is there so you can also call `supabase.auth.signInWithPassword`
-from a script.)
+The demo password is there so you can call `supabase.auth.signInWithPassword`
+from a script or a seed helper; the login page itself only uses Google.
 
 ### Make yourself a moderator
 
@@ -194,8 +196,8 @@ app/
   listings/[id]/page.tsx       Listing detail + contact + report
   dashboard/                   Seller dashboard, new listing, edit listing
   admin/page.tsx               Moderation queue (reports, listings, sellers)
-  login/page.tsx               Email OTP sign-in
-  auth/callback/route.ts       Landing point for the emailed sign-in link
+  login/page.tsx               Google sign-in
+  auth/callback/route.ts       OAuth landing point: code -> session cookie
   about|terms|privacy|safety/  Static pages
   layout.tsx, globals.css      Shell, theme, design tokens
 components/                    UI: cards, forms, filters, nav, sponsor slot…

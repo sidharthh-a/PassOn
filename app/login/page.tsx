@@ -8,10 +8,19 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to PassOn KTR with a one-time email code.",
+  description: "Sign in to PassOn KTR with your Google account.",
 };
 
 export const dynamic = "force-dynamic";
+
+const ERROR_TEXT: Record<string, string> = {
+  "not-configured": "Sign-in is unavailable until Supabase is connected.",
+  "oauth-unavailable":
+    "Google sign-in is not switched on yet. The site owner must add the Google provider in Supabase.",
+  "oauth-failed": "That sign-in did not finish. Please try again.",
+  "link-failed": "That sign-in did not finish. Please try again.",
+  "link-expired": "That sign-in did not finish. Please try again.",
+};
 
 export default async function LoginPage({
   searchParams,
@@ -23,12 +32,7 @@ export default async function LoginPage({
   const user = await getCurrentUser();
   if (user) redirect(next);
 
-  const linkError =
-    params.error === "link-expired" || params.error === "link-failed"
-      ? "That sign-in link did not work. It may have expired, already been used, or been opened in a different browser — open the newest link in the browser where you asked for it, or enter the 6-digit code below."
-      : params.error === "not-configured"
-        ? "Sign-in is unavailable until Supabase is connected."
-        : undefined;
+  const error = params.error ? (ERROR_TEXT[params.error] ?? ERROR_TEXT["oauth-failed"]) : undefined;
 
   return (
     <div className="shell flex min-h-[70vh] max-w-md flex-col justify-center py-10">
@@ -44,7 +48,7 @@ export default async function LoginPage({
 
         <div className="mt-6">
           {isSupabaseConfigured() ? (
-            <LoginForm next={next} linkError={linkError} />
+            <LoginForm next={next} error={error} />
           ) : (
             <p className="notice">
               Sign-in is disabled because Supabase is not connected yet. Add your keys to{" "}

@@ -28,8 +28,8 @@ export default function PrivacyPage() {
         <h2>1. What we collect</h2>
         <ul>
           <li>
-            <strong>Account details:</strong> your email address, stored by our authentication provider
-            (Supabase). Sign-in uses a one-time code — we never see or store a password.
+            <strong>Account details:</strong> your name and email address, shared by Google when you sign in
+            and stored by our authentication provider (Supabase). We never see or store a password.
           </li>
           <li>
             <strong>Profile:</strong> the display name you choose and whether a moderator has verified your
