@@ -253,7 +253,7 @@ grant update (display_name) on public.profiles to authenticated;
 revoke all on public.listings from anon, authenticated;
 grant select (id, seller_id, title, category, route, event_at, price, note, status, is_boosted, created_at, updated_at)
   on public.listings to anon, authenticated;
-grant insert (title, category, route, event_at, price, note, whatsapp, is_boosted)
+grant insert (title, category, route, event_at, price, note, whatsapp, is_boosted, seller_id, status)
   on public.listings to authenticated;
 grant update (title, category, route, event_at, price, note, whatsapp, status, is_boosted)
   on public.listings to authenticated;

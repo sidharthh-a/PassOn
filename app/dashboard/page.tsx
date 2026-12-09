@@ -135,7 +135,7 @@ export default async function DashboardPage({
         ) : (
           <ul className="divide-y divide-line rounded-3xl border border-line">
             {live.map((listing) => (
-              <li key={listing.id} className="flex items-start gap-3 p-4 sm:p-5">
+              <li key={listing.id} className="flex flex-wrap items-start gap-3 p-4 sm:p-5">
                 <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted">
                   <CategoryIcon category={listing.category} className="size-4" />
                 </span>
@@ -159,7 +159,7 @@ export default async function DashboardPage({
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex w-full shrink-0 items-center justify-end gap-1 border-t border-line pt-2 sm:w-auto sm:border-0 sm:pt-0">
                   <form action={markListingSoldAction}>
                     <input type="hidden" name="id" value={listing.id} />
                     <button
