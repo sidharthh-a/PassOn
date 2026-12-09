@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HomeIcon, PlusIcon, SearchIcon, ShieldIcon, TicketIcon } from "./icons";
+import { Logo } from "./logo";
 
 const ITEMS = [
   { href: "/", label: "Home", Icon: HomeIcon },
@@ -63,9 +64,7 @@ export function SiteFooter() {
       <div className="shell grid gap-8 py-10 sm:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-full bg-solid text-[13px] font-semibold text-solid-ink">
-              P
-            </span>
+            <Logo size={32} />
             <span className="text-sm font-semibold">PassOn KTR</span>
           </div>
           <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted">

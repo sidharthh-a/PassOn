@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signOutAction } from "@/lib/actions/auth";
 import { CloseIcon, LogOutIcon, MenuIcon, PlusIcon, UserIcon } from "./icons";
+import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV = [
@@ -48,9 +49,7 @@ export function SiteHeader({ userEmail }: { userEmail: string | null }) {
         {/* Desktop */}
         <div className="shell hidden h-16 items-center justify-between gap-4 md:flex">
           <Link href="/" className="flex items-center gap-2.5" aria-label="PassOn KTR home">
-            <span className="grid size-9 place-items-center rounded-full bg-solid text-[15px] font-semibold text-solid-ink">
-              P
-            </span>
+            <Logo size={36} />
             <span className="text-[15px] font-semibold tracking-tight">PassOn KTR</span>
           </Link>
 
