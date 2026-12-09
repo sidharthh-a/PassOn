@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { passwordAuthAction, signInWithGoogleAction, type PasswordAuthState } from "@/lib/actions/auth";
@@ -95,9 +96,16 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
         </div>
 
         <div>
-          <label htmlFor="password" className="label">
-            Password
-          </label>
+          <div className="mb-2 flex items-baseline justify-between gap-3">
+            <label htmlFor="password" className="label mb-0">
+              Password
+            </label>
+            {mode === "signin" && (
+              <Link href="/forgot-password" className="link text-xs">
+                Forgot password?
+              </Link>
+            )}
+          </div>
           <input
             id="password"
             name="password"

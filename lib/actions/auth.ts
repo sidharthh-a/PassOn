@@ -13,6 +13,12 @@ export type PasswordAuthState = {
   fieldErrors?: Record<string, string>;
 };
 
+export type ResetRequestState = {
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  sentTo?: string;
+};
+
 function finish(next: string): never {
   revalidatePath("/", "layout");
   redirect(next);
@@ -104,6 +110,65 @@ export async function signInWithGoogleAction(formData: FormData): Promise<void> 
   }
 
   redirect(data.url);
+}
+
+/**
+ * Sends a recovery link. The reply is the same whether or not the address has an
+ * account, so the form cannot be used to check which emails are registered.
+ */
+export async function requestPasswordResetAction(
+  _prev: ResetRequestState,
+  formData: FormData,
+): Promise<ResetRequestState> {
+  const email = validateEmail(formData.get("email"));
+  if (!email) return { fieldErrors: { email: "Enter a valid email address." } };
+
+  const supabase = await createServerSupabase();
+  if (!supabase) return { error: "Password reset needs Supabase to be configured." };
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${siteUrl()}/auth/callback?next=/reset-password`,
+  });
+
+  if (error && /rate limit|too many/i.test(error.message)) {
+    return { error: "Too many requests. Wait a minute and try again." };
+  }
+
+  return { sentTo: email };
+}
+
+/** Sets a new password while the recovery link's session is active. */
+export async function updatePasswordAction(
+  _prev: PasswordAuthState,
+  formData: FormData,
+): Promise<PasswordAuthState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+
+  const fieldErrors: Record<string, string> = {};
+  if (password.length < 8) fieldErrors.password = "Use at least 8 characters.";
+  else if (password.length > 72) fieldErrors.password = "Keep the password under 72 characters.";
+  if (!fieldErrors.password && password !== confirm) fieldErrors.confirm = "The two passwords do not match.";
+  if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
+
+  const supabase = await createServerSupabase();
+  if (!supabase) return { error: "Password reset needs Supabase to be configured." };
+
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) {
+    return { error: "That reset link has expired. Ask for a new link." };
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    if (/same password/i.test(error.message)) return { error: "Choose a password you have not used here before." };
+    if (/weak|password/i.test(error.message)) {
+      return { fieldErrors: { password: "That password was not accepted. Use at least 8 characters." } };
+    }
+    return { error: "We could not save your password. Please try again." };
+  }
+
+  finish("/dashboard");
 }
 
 export async function signOutAction(): Promise<void> {
