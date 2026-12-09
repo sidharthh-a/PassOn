@@ -74,6 +74,40 @@ export function readListingForm(formData: FormData): ListingFormValues {
   };
 }
 
+/**
+ * Reads a form date as India Standard Time, whatever timezone the server runs in.
+ * "2026-12-11T21:20" means 9:20 pm IST, not 9:20 pm UTC. Strings that already
+ * carry Z or an offset are kept as absolute times.
+ */
+export function parseIstDateTime(raw: string): Date | null {
+  const value = raw.trim();
+  if (!value) return null;
+
+  if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(value)) {
+    const absolute = new Date(value);
+    return Number.isNaN(absolute.getTime()) ? null : absolute;
+  }
+
+  const parts = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
+  if (!parts) {
+    const fallback = new Date(value);
+    return Number.isNaN(fallback.getTime()) ? null : fallback;
+  }
+
+  const [, year, month, day, hour, minute, second] = parts;
+  const utcMillis = Date.UTC(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    Number(hour),
+    Number(minute),
+    second ? Number(second) : 0,
+  );
+
+  // IST is UTC+5:30 all year — no daylight saving.
+  return new Date(utcMillis - 19_800_000);
+}
+
 export function isValidCategory(value: unknown): value is Category {
   return typeof value === "string" && (CATEGORIES as readonly string[]).includes(value);
 }
@@ -97,8 +131,8 @@ export function validateListingInput(values: ListingFormValues): ValidationResul
   if (!rawDate) {
     errors.eventAt = "Pick the travel or show date and time.";
   } else {
-    const parsed = new Date(rawDate);
-    if (Number.isNaN(parsed.getTime())) {
+    const parsed = parseIstDateTime(rawDate);
+    if (!parsed) {
       errors.eventAt = "That date and time could not be read.";
     } else if (parsed.getTime() < Date.now() - 5 * 60 * 1000) {
       errors.eventAt = "The date and time has already passed.";
