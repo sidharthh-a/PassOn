@@ -2,30 +2,26 @@ import type { Category } from "./types";
 
 const TIME_ZONE = "Asia/Kolkata";
 
-export const CATEGORY_META: Record<Category, { label: string; plural: string; blurb: string; emoji: string }> = {
+export const CATEGORY_META: Record<Category, { label: string; plural: string; blurb: string }> = {
   train: {
     label: "Train",
     plural: "Train tickets",
     blurb: "Confirmed or waitlisted seats, mostly KTR → Chennai / Egmore / Tambaram.",
-    emoji: "🚆",
   },
   bus: {
     label: "Bus",
     plural: "Bus seats",
     blurb: "Private and government buses between Kattankulathur and the city.",
-    emoji: "🚌",
   },
   movie: {
     label: "Movie",
     plural: "Movie shows",
     blurb: "Spare seats for a show at the malls around KTR.",
-    emoji: "🎬",
   },
   event: {
     label: "Event",
     plural: "Event & fest passes",
     blurb: "College fests, gigs, workshops and conference passes.",
-    emoji: "🎟️",
   },
 };
 
