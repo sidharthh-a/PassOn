@@ -8,7 +8,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to PassOn KTR with your Google account.",
+  description: "Sign in to PassOn KTR with your email and password, or with Google.",
 };
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 const ERROR_TEXT: Record<string, string> = {
   "not-configured": "Sign-in is unavailable until Supabase is connected.",
   "oauth-unavailable":
-    "Google sign-in is not switched on yet. The site owner must add the Google provider in Supabase.",
+    "Google sign-in is not switched on yet. The site owner must add the Google provider in Supabase. Use your email and password instead.",
   "oauth-failed": "That sign-in did not finish. Please try again.",
   "link-failed": "That sign-in did not finish. Please try again.",
   "link-expired": "That sign-in did not finish. Please try again.",
@@ -43,7 +43,7 @@ export default async function LoginPage({
         <h1 className="mt-4 text-2xl font-black tracking-tight">Sign in to PassOn KTR</h1>
         <p className="mt-1.5 text-sm leading-relaxed text-muted">
           You need an account to contact a seller, post a pass, or report a listing. Browsing stays open to
-          everyone.
+          everyone. Your name comes from your email address, and you can change it later.
         </p>
 
         <div className="mt-6">

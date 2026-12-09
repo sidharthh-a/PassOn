@@ -76,10 +76,29 @@ Restart `npm run dev` after changing `.env.local`.
 
 ---
 
-## 3. Google sign-in (OAuth 2.0)
+## 3. Sign-in
 
-Sign-in uses Google, so there are no passwords or sign-in emails to manage. New
-users get an account on their first sign-in.
+Sign-in works out of the box with **email and password**, and Google is a second
+option. No email is sent for signup: `mailer_autoconfirm` is on in Supabase, so a
+new account is usable at once.
+
+### Email and password (default)
+
+1. In Supabase: **Authentication → Providers → Email** must be enabled (it is by
+   default).
+2. Turn on **Confirm email → disable** (or set `mailer_autoconfirm = true`) so
+   signups need no email delivery.
+3. Passwords must be at least 8 characters. That limit is set in
+   **Authentication → Providers → Email → Minimum password length**.
+
+Users who forget a password need an email reset, which Supabase's built-in
+sender limits to a few messages per hour. Configure custom SMTP under
+**Authentication → SMTP** before you depend on password resets.
+
+### Google (optional, OAuth 2.0)
+
+The Google button only works after these steps. Until then it shows "Google
+sign-in is not switched on yet" and email/password still works.
 
 1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials),
    create an **OAuth client ID** of type **Web application**.
@@ -99,7 +118,8 @@ users get an account on their first sign-in.
 After Google sends the visitor back, `/auth/callback` swaps the code for a
 session cookie and forwards them to the page they wanted. That destination waits
 in a short-lived `passon_next` cookie, so the redirect URI stays free of query
-parameters.
+parameters. A user who signs in with Google on the same email address as an
+existing password account lands in that same account.
 
 ---
 
@@ -114,8 +134,8 @@ one reported so the moderation queue is not empty). It reads credentials from
 `.env.local`, needs the service-role key, and can be run repeatedly — it
 replaces only the demo listings.
 
-Demo accounts (password `PassOnDemo!2026` — the site signs in with Google, so use
-`supabase.auth.signInWithPassword` from a script to test these):
+Demo accounts (password `PassOnDemo!2026` — you can sign in with them on the
+site using the email and password form):
 
 | Email | Role |
 | --- | --- |
@@ -123,8 +143,7 @@ Demo accounts (password `PassOnDemo!2026` — the site signs in with Google, so 
 | `arun@passonktr.test` | verified seller |
 | `divya@passonktr.test`, `farhan@passonktr.test`, `meera@passonktr.test` | sellers |
 
-The demo password is there so you can call `supabase.auth.signInWithPassword`
-from a script or a seed helper; the login page itself only uses Google.
+These addresses are not real inboxes, so use the password on the login page.
 
 ### Make yourself a moderator
 
@@ -196,7 +215,7 @@ app/
   listings/[id]/page.tsx       Listing detail + contact + report
   dashboard/                   Seller dashboard, new listing, edit listing
   admin/page.tsx               Moderation queue (reports, listings, sellers)
-  login/page.tsx               Google sign-in
+  login/page.tsx               Email/password + Google sign-in
   auth/callback/route.ts       OAuth landing point: code -> session cookie
   about|terms|privacy|safety/  Static pages
   layout.tsx, globals.css      Shell, theme, design tokens

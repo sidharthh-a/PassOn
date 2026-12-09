@@ -266,7 +266,7 @@ async function main() {
   }
 
   console.log(`\nDone. ${inserted.length} listings created.`);
-  console.log("Moderator login: moderator@passonktr.test (use the email code, or the demo password below)");
+  console.log("Moderator login: moderator@passonktr.test (password below)");
   console.log(`Demo password for all sample accounts: ${DEMO_PASSWORD}`);
   console.log("Promote any real account with:");
   console.log("  update public.profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');\n");
