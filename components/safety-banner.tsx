@@ -5,14 +5,14 @@ import { ShieldIcon } from "./icons";
 export function SafetyBanner({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`callout flex items-start gap-3 ${className}`}
+      className={`flex items-start gap-3 rounded-3xl border border-line px-4 py-3 text-sm ${className}`}
       role="note"
     >
-      <ShieldIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
-      <p className="text-ink/90">
-        <strong className="font-semibold">Trade safely:</strong> meet in a public place on or near campus,
-        check the ticket before paying, and never send the full amount in advance to a stranger.{" "}
-        <Link href="/safety" className="link">
+      <ShieldIcon className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
+      <p className="leading-relaxed text-muted">
+        <strong className="font-medium text-ink">Trade safely:</strong> meet in a public place on or near
+        campus, check the ticket before paying, and never send the full amount in advance to a stranger.{" "}
+        <Link href="/safety" className="link whitespace-nowrap">
           More safety tips
         </Link>
       </p>

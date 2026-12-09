@@ -4,48 +4,65 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------------------
-   Brand palette: warm paper + deep teal, with amber for boosted listings.
-   Everything else is neutral so listings stay the loudest thing on screen.
+   Monochrome line-art palette. One pastel accent (lavender) is reserved for
+   boosted listings, empty states and illustration backdrops.
    --------------------------------------------------------------------------- */
 :root {
-  --paper: #f8f5f0;
-  --surface: #ffffff;
-  --surface-2: #f1ede5;
-  --line: #e4ded2;
-  --ink: #14201c;
-  --muted: #5f6d67;
-  --brand: #0f766e;
+  --paper: #ffffff;
+  --card: #ffffff;
+  --surface: #f5f5f7;
+  --surface-2: #f0f0f2;
+  --line: #e5e5e8;
+  --ink: #111111;
+  --muted: #6b6b72;
+  --solid: #111111;
+  --solid-ink: #ffffff;
+  --lavender: #e9e1ff;
+  --lavender-ink: #241c3d;
+  --brand: #111111;
   --brand-ink: #ffffff;
-  --brand-soft: #dff1ed;
-  --accent: #b45309;
-  --accent-soft: #fdf0d5;
-  --danger: #b91c1c;
-  --danger-soft: #fdeaea;
+  --brand-soft: #f0f0f2;
+  --accent: #111111;
+  --accent-soft: #e9e1ff;
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  color-scheme: light;
 }
 
 .dark {
-  --paper: #0b1110;
-  --surface: #121b19;
-  --surface-2: #18221f;
-  --line: #26332e;
-  --ink: #edf4f1;
-  --muted: #94a49d;
-  --brand: #34d3bd;
-  --brand-ink: #04211d;
-  --brand-soft: #103b34;
-  --accent: #fbbf24;
-  --accent-soft: #33280d;
-  --danger: #f87171;
-  --danger-soft: #351a1a;
+  --paper: #0f0f10;
+  --card: #1a1a1c;
+  --surface: #1a1a1c;
+  --surface-2: #202024;
+  --line: #2a2a2d;
+  --ink: #f5f5f7;
+  --muted: #a3a3ab;
+  --solid: #f5f5f7;
+  --solid-ink: #0f0f10;
+  --lavender: #241f36;
+  --lavender-ink: #ece6ff;
+  --brand: #f5f5f7;
+  --brand-ink: #0f0f10;
+  --brand-soft: #232326;
+  --accent: #f5f5f7;
+  --accent-soft: #241f36;
+  --danger: #ff9d92;
+  --danger-soft: #2a1a1a;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-paper: var(--paper);
+  --color-card: var(--card);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-solid: var(--solid);
+  --color-solid-ink: var(--solid-ink);
+  --color-lavender: var(--lavender);
+  --color-lavender-ink: var(--lavender-ink);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
@@ -53,8 +70,9 @@
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    "Noto Sans", sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --shadow-soft: 0 1px 2px rgb(17 17 17 / 0.04), 0 12px 32px -24px rgb(17 17 17 / 0.28);
 }
 
 @layer base {
@@ -65,6 +83,7 @@
 
   body {
     @apply bg-paper font-sans text-ink antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   h1,
@@ -74,103 +93,128 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand;
+    @apply outline-2 outline-offset-2 outline-ink;
   }
 
   ::selection {
-    background: var(--brand-soft);
-    color: var(--ink);
+    background: var(--lavender);
+    color: var(--lavender-ink);
   }
 }
 
 @layer components {
   .shell {
-    @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
+    @apply mx-auto w-full max-w-5xl px-5 sm:px-6;
   }
 
   .card {
-    @apply rounded-2xl border border-line bg-surface;
+    @apply rounded-3xl border border-line bg-card;
   }
 
   .card-hover {
-    @apply transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_10px_30px_-18px_rgba(15,118,110,0.55)];
+    @apply transition-shadow duration-200 hover:shadow-soft;
+  }
+
+  /* Pills ------------------------------------------------------------------ */
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink transition hover:opacity-90 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60;
+    @apply bg-solid text-solid-ink hover:opacity-90;
   }
 
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand/50 hover:bg-surface-2 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60;
+    @apply border border-line bg-transparent text-ink hover:bg-surface;
   }
 
   .btn-ghost {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface-2 hover:text-ink;
+    @apply min-h-10 px-3 text-muted hover:text-ink;
   }
 
   .btn-danger {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2 text-sm font-semibold text-danger transition hover:bg-danger/15;
+    @apply min-h-10 border border-danger/40 px-4 text-danger hover:bg-danger-soft;
   }
 
+  .icon-btn {
+    @apply inline-flex size-11 items-center justify-center rounded-full border border-line bg-transparent text-muted transition hover:text-ink active:scale-[0.96];
+  }
+
+  /* Fields ----------------------------------------------------------------- */
   .input {
-    @apply block w-full min-h-11 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none;
+    @apply block min-h-12 w-full rounded-full border border-line bg-card px-5 py-2.5 text-base text-ink placeholder:text-muted/70 focus:border-ink focus:ring-2 focus:ring-ink/10 focus:outline-none;
+  }
+
+  .input-area {
+    @apply min-h-28 rounded-3xl py-3;
   }
 
   .label {
-    @apply mb-1.5 block text-sm font-semibold text-ink;
+    @apply mb-2 block text-sm font-medium text-ink;
   }
 
   .hint {
-    @apply mt-1.5 text-xs leading-relaxed text-muted;
+    @apply mt-2 text-xs leading-relaxed text-muted;
   }
 
   .error-text {
-    @apply mt-1.5 flex items-start gap-1 text-xs font-medium text-danger;
+    @apply mt-2 flex items-start gap-1 text-xs font-medium text-danger;
   }
 
-  /* Small all-caps label above a value (stats, ticket fields, card meta). */
   .eyebrow {
-    @apply text-[10px] font-semibold uppercase tracking-wider text-muted;
+    @apply text-[10px] font-medium uppercase tracking-[0.14em] text-muted;
   }
 
   .notice {
-    @apply rounded-xl border border-accent/40 bg-accent-soft p-3 text-sm;
+    @apply rounded-2xl border border-line bg-surface p-4 text-sm;
   }
 
   .notice-success {
-    @apply rounded-xl border border-brand/25 bg-brand-soft/70 p-3 text-sm;
+    @apply rounded-2xl border border-line bg-surface p-4 text-sm;
   }
 
   .callout {
-    @apply rounded-2xl border border-brand/25 bg-brand-soft/70 p-4 text-sm;
+    @apply rounded-2xl border border-line bg-card p-4 text-sm;
   }
 
+  /* Pills, tags, chips ----------------------------------------------------- */
   .chip {
-    @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-medium text-muted transition hover:border-brand/40 hover:text-ink;
+    @apply inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm text-muted transition hover:text-ink;
   }
 
   .chip-active {
-    @apply border-brand bg-brand-soft text-brand;
+    @apply border-ink bg-solid text-solid-ink hover:text-solid-ink;
+  }
+
+  .tag {
+    @apply inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] font-medium tracking-wide text-muted;
+  }
+
+  .tag-soft {
+    @apply border-transparent bg-surface text-ink;
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase;
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium tracking-wide uppercase;
   }
 
   .skeleton {
-    @apply animate-pulse rounded-lg bg-surface-2;
+    @apply animate-pulse rounded-full border border-line bg-transparent;
   }
 
   .link {
-    @apply font-medium text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand;
+    @apply font-medium text-ink underline decoration-line underline-offset-4 transition hover:decoration-solid;
   }
 
   .legal h2 {
-    @apply mt-9 text-lg font-semibold text-ink;
+    @apply mt-10 text-lg font-semibold text-ink;
   }
 
   .legal h3 {
-    @apply mt-6 text-base font-semibold text-ink;
+    @apply mt-7 text-base font-semibold text-ink;
   }
 
   .legal p,
@@ -183,7 +227,7 @@
   }
 
   .legal strong {
-    @apply font-semibold text-ink;
+    @apply font-medium text-ink;
   }
 }
 

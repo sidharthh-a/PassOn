@@ -9,10 +9,10 @@ const UPDATED = "8 December 2026";
 
 export default function PrivacyPage() {
   return (
-    <div className="shell max-w-3xl space-y-6 py-10 pb-16 legal">
+    <div className="shell max-w-3xl space-y-6 py-12 pb-16 legal">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand">Privacy</p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight text-ink">Privacy policy</h1>
+        <p className="eyebrow">Privacy</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.02em] text-ink">Privacy policy</h1>
         <p className="mt-2 text-sm text-muted">Last updated: {UPDATED}</p>
       </header>
 

@@ -32,7 +32,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:text-ink"
+      className="inline-flex size-10 items-center justify-center rounded-full border border-line text-muted transition hover:text-ink active:scale-95"
     >
       {mounted && dark ? <SunIcon className="size-5" /> : <MoonIcon className="size-5" />}
     </button>

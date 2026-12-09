@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { passwordAuthAction, signInWithGoogleAction, type PasswordAuthState } from "@/lib/actions/auth";
-import { ArrowRightIcon, GoogleIcon } from "./icons";
+import { GoogleIcon } from "./icons";
 
 const initialState: PasswordAuthState = {};
 type Mode = "signin" | "signup";
@@ -13,9 +13,8 @@ function PasswordSubmit({ mode }: { mode: Mode }) {
   const label = mode === "signup" ? "Create my account" : "Sign in";
   const pendingLabel = mode === "signup" ? "Creating…" : "Signing in…";
   return (
-    <button type="submit" className="btn-primary w-full" disabled={pending} aria-busy={pending}>
+    <button type="submit" className="btn-primary min-h-12 w-full" disabled={pending} aria-busy={pending}>
       {pending ? pendingLabel : label}
-      {!pending && <ArrowRightIcon className="size-4" aria-hidden />}
     </button>
   );
 }
@@ -23,7 +22,7 @@ function PasswordSubmit({ mode }: { mode: Mode }) {
 function GoogleSubmit() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className="btn-secondary w-full" disabled={pending} aria-busy={pending}>
+    <button type="submit" className="btn-secondary min-h-12 w-full" disabled={pending} aria-busy={pending}>
       {pending ? (
         "Opening Google…"
       ) : (
@@ -42,13 +41,13 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
   const [state, action] = useActionState(passwordAuthAction, initialState);
 
   const tabClass = (value: Mode) =>
-    `flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition ${
-      mode === value ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"
+    `flex-1 rounded-full px-3 py-2 text-sm transition ${
+      mode === value ? "bg-solid font-medium text-solid-ink" : "text-muted hover:text-ink"
     }`;
 
   return (
     <div className="space-y-5">
-      <div role="tablist" aria-label="Sign in or create an account" className="flex gap-1 rounded-xl bg-surface-2 p-1">
+      <div role="tablist" aria-label="Sign in or create an account" className="flex gap-1 rounded-full border border-line p-1">
         <button
           type="button"
           role="tab"
@@ -135,7 +134,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
 
       <div className="flex items-center gap-3">
         <span className="h-px flex-1 bg-line" />
-        <span className="text-xs text-muted">or</span>
+        <span className="text-[11px] uppercase tracking-[0.14em] text-muted">or</span>
         <span className="h-px flex-1 bg-line" />
       </div>
 

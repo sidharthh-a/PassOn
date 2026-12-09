@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { ArrowRightIcon, CheckIcon, ShieldIcon, SparkIcon, TicketIcon } from "@/components/icons";
+import { CategoryIcon } from "@/components/category-icon";
+import { ArrowRightIcon, CheckIcon, ClockIcon, PlusIcon, ShieldIcon, TicketIcon } from "@/components/icons";
+import { EmptyState } from "@/components/empty-state";
 import { ListingsGrid } from "@/components/listings-grid";
 import { SafetyBanner } from "@/components/safety-banner";
 import { SetupNotice } from "@/components/setup-notice";
 import { SponsorCard } from "@/components/sponsor-card";
-import { CATEGORY_META, formatEventDate, formatPrice } from "@/lib/format";
+import { CATEGORY_META } from "@/lib/format";
 import { getFeed } from "@/lib/listings";
 import { CATEGORIES } from "@/lib/types";
 
@@ -27,121 +29,104 @@ const STEPS = [
 
 export default async function HomePage() {
   const { listings, configured } = await getFeed({ limit: 6 });
-  const featured = listings.find((listing) => listing.is_boosted) ?? listings[0];
   const liveCount = listings.length;
 
-  // The hero shows the top live pass, or a sample stub before anything is posted.
-  const ticket = featured
-    ? {
-        label: CATEGORY_META[featured.category].label,
-        title: featured.title,
-        route: featured.route,
-        when: formatEventDate(featured.event_at),
-        price: formatPrice(featured.price),
-      }
-    : {
-        label: "Sample pass",
-        title: "Two sleeper seats, KTR to Egmore",
-        route: "Kattankulathur (KTR) → Egmore",
-        when: "Tomorrow · 9:20 pm",
-        price: "₹240",
-      };
-
   return (
-    <div className="space-y-12 pb-16">
+    <div className="pb-16">
       {/* ---------------------------------------------------------------- hero */}
-      <section className="relative overflow-hidden border-b border-line bg-surface-2/50">
-        <div className="shell grid gap-10 py-12 md:grid-cols-[1.15fr_0.85fr] md:items-center md:py-16">
+      <section className="border-b border-line">
+        <div className="shell grid gap-12 py-14 md:grid-cols-[1.1fr_0.9fr] md:items-center md:py-20">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted">
-              <span className="size-1.5 rounded-full bg-brand" aria-hidden />
+            <p className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
+              <span className="size-1.5 rounded-full bg-ink" aria-hidden />
               Around Kattankulathur, Chennai
             </p>
-            <h1 className="mt-4 text-[2.1rem] leading-[1.08] font-black tracking-tight sm:text-5xl">
-              Your spare ticket
-              <br />
-              deserves a <span className="text-brand">second trip.</span>
+
+            <h1 className="mt-6 text-[2.4rem] leading-[1.02] font-semibold tracking-[-0.03em] sm:text-5xl md:text-[3.6rem]">
+              Your spare ticket deserves a second trip.
             </h1>
-            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted sm:text-base">
+
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">
               Train seats, bus seats, movie shows and fest passes that would otherwise go waste — passed
               on between students around KTR. No middlemen, no booking fees.
             </p>
-            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-              <Link href="/browse" className="btn-primary min-h-12 text-[15px]">
+
+            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+              <Link href="/browse" className="btn-primary min-h-12 px-6 text-[15px]">
                 Browse passes
                 <ArrowRightIcon className="size-4" aria-hidden />
               </Link>
-              <Link href="/dashboard/new" className="btn-secondary min-h-12 text-[15px]">
-                <TicketIcon className="size-4" aria-hidden />
+              <Link href="/dashboard/new" className="btn-secondary min-h-12 px-6 text-[15px]">
                 Post a pass
+                <PlusIcon className="size-4" aria-hidden />
               </Link>
             </div>
-            <p className="mt-4 text-xs text-muted">
+
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
+              <span className="size-1.5 rounded-full bg-ink" aria-hidden />
               {configured
                 ? `${liveCount} pass${liveCount === 1 ? "" : "es"} live right now`
                 : "Runs locally in a minute — see the README to connect Supabase"}
             </p>
           </div>
 
-          {/* A sample ticket stub, drawn in CSS so it stays crisp and light. */}
-          <div className="relative">
-            <div className="absolute -inset-3 rounded-[2rem] bg-brand/10 blur-2xl" aria-hidden />
-            <div className="card relative overflow-hidden p-0">
-              <div className="flex items-center justify-between border-b border-dashed border-line px-5 py-3">
-                <span className="badge bg-brand-soft text-brand">
-                  <SparkIcon className="size-3" aria-hidden />
-                  {ticket.label}
-                </span>
-                <span className="text-xs text-muted">PassOn KTR</span>
-              </div>
-              <div className="px-5 py-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Passing on</p>
-                <p className="mt-1 text-lg font-bold leading-snug">{ticket.title}</p>
-                <p className="mt-1 text-sm text-muted">{ticket.route}</p>
-                <div className="mt-4 flex items-end justify-between gap-3 border-t border-line pt-3">
-                  <div>
-                    <p className="eyebrow">Departs</p>
-                    <p className="text-sm font-medium">{ticket.when}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="eyebrow">Asking</p>
-                    <p className="text-xl font-black text-brand">{ticket.price}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="relative flex items-center gap-2 border-t border-dashed border-line bg-surface-2/60 px-5 py-3 text-xs text-muted">
-                <ShieldIcon className="size-4 text-brand" aria-hidden />
-                WhatsApp shared only with signed-in buyers
-              </div>
+          {/* Sample pass card */}
+          <div className="rounded-[28px] border border-line p-6 sm:p-7">
+            <div className="flex items-center justify-between gap-3">
+              <span className="tag">Sample pass</span>
+              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-muted">
+                <TicketIcon className="size-3.5" aria-hidden />
+                Bus
+              </span>
             </div>
+
+            <p className="mt-7 text-xl leading-snug font-medium">Bus seat, KTR to Koyambedu</p>
+            <p className="mt-2 flex items-center gap-2 text-sm text-muted">
+              <ClockIcon className="size-4" aria-hidden />
+              Tomorrow · 9:20 pm
+            </p>
+
+            <div className="mt-6 flex items-end justify-between gap-3 border-t border-line pt-4">
+              <span className="eyebrow">Asking</span>
+              <span className="text-2xl font-medium tabular-nums">₹150</span>
+            </div>
+
+            <p className="mt-5 flex items-start gap-2 rounded-2xl bg-surface px-3 py-2.5 text-xs leading-relaxed text-muted">
+              <ShieldIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              WhatsApp shared only with signed-in buyers
+            </p>
           </div>
         </div>
       </section>
 
-      <div className="shell space-y-12">
+      <div className="shell space-y-16 pt-12">
         {!configured && <SetupNotice />}
 
         {/* ------------------------------------------------------------- categories */}
         <section aria-labelledby="categories-heading">
           <div className="flex items-end justify-between gap-3">
-            <h2 id="categories-heading" className="text-xl font-bold sm:text-2xl">
+            <h2 id="categories-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
               What are you passing on?
             </h2>
-            <Link href="/browse" className="btn-ghost text-xs">
+            <Link href="/browse" className="text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink">
               All passes
             </Link>
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {CATEGORIES.map((category) => (
               <Link
                 key={category}
                 href={`/browse?category=${category}`}
-                className="card card-hover flex flex-col gap-2 p-4"
+                className="group flex flex-col gap-3 rounded-3xl border border-line p-4 transition hover:border-ink/25 hover:shadow-soft sm:p-5"
               >
-                <span className="text-2xl" aria-hidden>
-                  {CATEGORY_META[category].emoji}
+                <span className="grid size-10 place-items-center rounded-full border border-line text-ink">
+                  <CategoryIcon category={category} className="size-5" />
                 </span>
-                <span className="font-semibold">{CATEGORY_META[category].label}</span>
+                <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
+                  {CATEGORY_META[category].label}
+                  {category === "train" && <span className="tag">Heads-up only</span>}
+                </span>
                 <span className="text-xs leading-relaxed text-muted">{CATEGORY_META[category].blurb}</span>
               </Link>
             ))}
@@ -154,34 +139,26 @@ export default async function HomePage() {
         <section aria-labelledby="soon-heading">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <h2 id="soon-heading" className="text-xl font-bold sm:text-2xl">
+              <h2 id="soon-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
                 Leaving soon
               </h2>
               <p className="mt-1 text-sm text-muted">Boosted passes first, then whatever is closest.</p>
             </div>
-            <Link href="/browse" className="btn-ghost text-xs">
+            <Link href="/browse" className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink">
               See all
-              <ArrowRightIcon className="size-4" aria-hidden />
+              <ArrowRightIcon className="size-3.5" aria-hidden />
             </Link>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-5">
             {listings.length > 0 ? (
               <ListingsGrid listings={listings} every={5} />
             ) : (
-              <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
-                <span className="grid size-12 place-items-center rounded-full bg-brand-soft text-brand">
-                  <TicketIcon className="size-6" aria-hidden />
-                </span>
-                <h3 className="font-semibold">No live passes yet</h3>
-                <p className="max-w-sm text-sm text-muted">
-                  Be the first to post one — a train seat you will not use, or a fest pass you cannot
-                  attend. It takes under a minute.
-                </p>
-                <Link href="/dashboard/new" className="btn-primary mt-1">
-                  Post the first pass
-                </Link>
-              </div>
+              <EmptyState
+                title="No live passes yet"
+                description="Be the first to post one — a train seat you will not use, or a fest pass you cannot attend. It takes under a minute."
+                action={{ href: "/dashboard/new", label: "Post the first pass" }}
+              />
             )}
           </div>
         </section>
@@ -190,28 +167,29 @@ export default async function HomePage() {
 
         {/* ----------------------------------------------------------- how it works */}
         <section aria-labelledby="how-heading">
-          <h2 id="how-heading" className="text-xl font-bold sm:text-2xl">
+          <h2 id="how-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
             How PassOn KTR works
           </h2>
-          <ol className="mt-4 grid gap-3 md:grid-cols-3">
+          <ol className="relative mt-6 grid gap-6 md:grid-cols-3 md:gap-8">
+            <span className="absolute top-4 right-4 left-4 hidden h-px bg-line md:block" aria-hidden />
             {STEPS.map((step, index) => (
-              <li key={step.title} className="card p-5">
-                <span className="grid size-8 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand">
+              <li key={step.title} className="relative">
+                <span className="grid size-8 place-items-center rounded-full border border-line bg-paper text-xs font-medium tabular-nums">
                   {index + 1}
                 </span>
-                <h3 className="mt-3 font-semibold">{step.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{step.body}</p>
+                <h3 className="mt-4 text-sm font-medium">{step.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="card flex flex-col items-start gap-4 bg-surface-2/50 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col items-start gap-5 rounded-3xl bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <ShieldIcon className="mt-0.5 size-6 shrink-0 text-brand" aria-hidden />
+            <ShieldIcon className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden />
             <div>
-              <h2 className="font-semibold">We connect, we do not sell</h2>
-              <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">
+              <h2 className="font-medium">We connect, we do not sell</h2>
+              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
                 PassOn KTR never takes payment and never verifies a ticket. Before you pay anyone, read the{" "}
                 <Link href="/safety" className="link">
                   safety tips
@@ -220,7 +198,7 @@ export default async function HomePage() {
               </p>
             </div>
           </div>
-          <Link href="/safety" className="btn-secondary shrink-0">
+          <Link href="/safety" className="btn-primary min-h-10 shrink-0 px-5 text-[13px]">
             <CheckIcon className="size-4" aria-hidden />
             Read the rules
           </Link>

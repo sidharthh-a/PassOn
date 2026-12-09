@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ListingForm } from "@/components/listing-form";
 import { SafetyBanner } from "@/components/safety-banner";
+import { ArrowLeftIcon } from "@/components/icons";
 import { createListingAction } from "@/lib/actions/listings";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -16,13 +17,14 @@ export default async function NewListingPage() {
   if (!user) redirect("/login?next=/dashboard/new");
 
   return (
-    <div className="shell max-w-2xl space-y-5 py-8 pb-16">
+    <div className="shell max-w-xl space-y-6 py-10 pb-16">
       <header>
-        <Link href="/dashboard" className="btn-ghost -ml-2 text-xs">
-          ← Back to dashboard
+        <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted hover:text-ink">
+          <ArrowLeftIcon className="size-3.5" aria-hidden />
+          Back to dashboard
         </Link>
-        <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Post a pass</h1>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
+        <h1 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">Post a pass</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           Say what it is and when it is. Your number stays hidden — buyers only get a WhatsApp link after
           they sign in.
         </p>
@@ -33,8 +35,8 @@ export default async function NewListingPage() {
           Supabase is not connected yet, so listings cannot be saved. See the README to finish setup.
         </p>
       ) : (
-        <div className="card p-5 sm:p-7">
-          <ListingForm action={createListingAction} submitLabel="Post listing" />
+        <div className="rounded-3xl border border-line p-5 sm:p-7">
+          <ListingForm action={createListingAction} submitLabel="Post pass" />
         </div>
       )}
 

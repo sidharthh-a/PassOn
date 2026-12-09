@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import { ListingsGrid } from "@/components/listings-grid";
 import { SafetyBanner } from "@/components/safety-banner";
 import { SetupNotice } from "@/components/setup-notice";
-import { CATEGORY_META } from "@/lib/format";
+import { CATEGORY_META, upcomingDays } from "@/lib/format";
 import { getFeed } from "@/lib/listings";
 import { isValidCategory } from "@/lib/validation";
 import type { Category } from "@/lib/types";
@@ -42,10 +42,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const { listings, configured, error } = await getFeed({ q, category, date, sort });
 
   return (
-    <div className="shell space-y-6 py-8 pb-16">
+    <div className="shell space-y-6 py-10 pb-16">
       <header>
-        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">Browse passes</h1>
-        <p className="mt-1 text-sm text-muted">
+        <h1 className="text-3xl font-semibold tracking-[-0.02em]">Browse passes</h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
           Everything here is posted by students around Kattankulathur. Listings disappear on their own after
           the travel or show time.
         </p>
@@ -53,12 +53,19 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
       {!configured && <SetupNotice />}
       {error && (
-        <p className="rounded-xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger" role="alert">
+        <p className="rounded-2xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger" role="alert">
           Could not load listings: {error}
         </p>
       )}
 
-      <BrowseFilters category={category} q={q} date={date} sort={sort} resultCount={listings.length} />
+      <BrowseFilters
+        category={category}
+        q={q}
+        date={date}
+        sort={sort}
+        resultCount={listings.length}
+        days={upcomingDays(7)}
+      />
 
       {(q || date || category !== "all") && (
         <p className="text-xs text-muted">

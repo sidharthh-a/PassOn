@@ -26,7 +26,7 @@ export function ContactSellerButton({
   if (!signedIn) {
     return (
       <div>
-        <Link href={`/login?next=/listings/${listingId}`} className="btn-primary w-full">
+        <Link href={`/login?next=/listings/${listingId}`} className="btn-primary min-h-12 w-full">
           <WhatsAppIcon className="size-5" aria-hidden />
           Sign in to contact seller
         </Link>
@@ -51,7 +51,7 @@ export function ContactSellerButton({
             }
           });
         }}
-        className="btn-primary w-full"
+        className="btn-primary min-h-12 w-full"
         aria-busy={isPending}
       >
         <WhatsAppIcon className="size-5" aria-hidden />

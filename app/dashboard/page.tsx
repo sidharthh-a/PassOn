@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CategoryIcon } from "@/components/category-icon";
 import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import { EmptyState } from "@/components/empty-state";
-import { PencilIcon, PlusIcon, ShieldIcon, SparkIcon, TrashIcon } from "@/components/icons";
+import {
+  CheckCircleIcon,
+  CircleIcon,
+  PencilIcon,
+  PlusIcon,
+  ShieldIcon,
+  SparkIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { ProfileNameForm } from "@/components/profile-form";
 import {
   deleteListingAction,
@@ -40,15 +49,19 @@ export default async function DashboardPage({
   const past = listings.filter((listing) => listing.status !== "active" || !isUpcoming(listing.event_at));
 
   return (
-    <div className="shell max-w-4xl space-y-6 py-8 pb-16">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight sm:text-3xl">Your passes</h1>
-          <p className="mt-1 text-sm text-muted">{user.email}</p>
+    <div className="shell max-w-3xl space-y-8 py-10 pb-16">
+      <header className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-semibold tracking-[-0.02em]">Your passes</h1>
+          <p className="mt-1.5 truncate text-sm text-muted">{user.email}</p>
         </div>
-        <Link href="/dashboard/new" className="btn-primary">
-          <PlusIcon className="size-4" aria-hidden />
-          Post a pass
+        <Link
+          href="/dashboard/new"
+          aria-label="Post a pass"
+          title="Post a pass"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-solid text-solid-ink transition active:scale-95"
+        >
+          <PlusIcon className="size-5" aria-hidden />
         </Link>
       </header>
 
@@ -64,20 +77,20 @@ export default async function DashboardPage({
         </p>
       )}
 
-      <section className="card p-5">
+      <section className="rounded-3xl border border-line p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="font-semibold">Seller profile</h2>
+            <h2 className="text-sm font-medium">Seller profile</h2>
             {profile?.is_verified ? (
-              <span className="badge bg-brand-soft text-brand">
+              <span className="tag">
                 <ShieldIcon className="size-3" aria-hidden /> Verified seller
               </span>
             ) : (
-              <span className="badge bg-surface-2 text-muted">Not verified yet</span>
+              <span className="tag">Not verified yet</span>
             )}
           </div>
           {profile?.is_admin && (
-            <Link href="/admin" className="link text-sm">
+            <Link href="/admin" className="text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink">
               Moderation queue
             </Link>
           )}
@@ -88,26 +101,27 @@ export default async function DashboardPage({
           still check the ticket before paying.
         </p>
 
-        <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4 text-center">
+        <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-line pt-4 text-center">
           <div>
             <dt className="eyebrow">Live</dt>
-            <dd className="text-lg font-bold">{live.length}</dd>
+            <dd className="mt-1 text-lg font-medium tabular-nums">{live.length}</dd>
           </div>
           <div>
             <dt className="eyebrow">Finished</dt>
-            <dd className="text-lg font-bold">{past.length}</dd>
+            <dd className="mt-1 text-lg font-medium tabular-nums">{past.length}</dd>
           </div>
           <div>
             <dt className="eyebrow">Limit / day</dt>
-            <dd className="text-lg font-bold">{MAX_LISTINGS_PER_DAY}</dd>
+            <dd className="mt-1 text-lg font-medium tabular-nums">{MAX_LISTINGS_PER_DAY}</dd>
           </div>
         </dl>
       </section>
 
       <section aria-labelledby="live-heading" className="space-y-3">
-        <h2 id="live-heading" className="text-lg font-bold">
+        <h2 id="live-heading" className="text-lg font-medium">
           Live listings
         </h2>
+
         {listings.length === 0 ? (
           <EmptyState
             title="Nothing posted yet"
@@ -115,70 +129,78 @@ export default async function DashboardPage({
             action={{ href: "/dashboard/new", label: "Post your first pass" }}
           />
         ) : live.length === 0 ? (
-          <p className="card p-4 text-sm text-muted">
+          <p className="rounded-3xl border border-line p-5 text-sm text-muted">
             No live listings right now. Finished listings are below.
           </p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="divide-y divide-line rounded-3xl border border-line">
             {live.map((listing) => (
-              <li key={listing.id} className="card p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="badge bg-surface-2 text-muted">
-                        {CATEGORY_META[listing.category].emoji} {CATEGORY_META[listing.category].label}
-                      </span>
-                      {listing.is_boosted && (
-                        <span className="badge bg-accent-soft text-accent">
-                          <SparkIcon className="size-3" aria-hidden /> Boosted
-                        </span>
-                      )}
-                    </div>
-                    <Link
-                      href={`/listings/${listing.id}`}
-                      className="mt-2 block truncate font-semibold hover:text-brand"
-                    >
-                      {listing.title}
-                    </Link>
-                    <p className="truncate text-sm text-muted">{listing.route}</p>
-                    <p className="mt-1 text-xs text-muted">
-                      {formatEventDate(listing.event_at)} · {formatPrice(listing.price)}
-                    </p>
+              <li key={listing.id} className="flex items-start gap-3 p-4 sm:p-5">
+                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted">
+                  <CategoryIcon category={listing.category} className="size-4" />
+                </span>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
+                      {CATEGORY_META[listing.category].label}
+                    </span>
+                    {listing.is_boosted && <span className="tag">Boosted</span>}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/dashboard/listings/${listing.id}/edit`}
-                      className="btn-secondary min-h-10 px-3 text-xs"
+                  <Link
+                    href={`/listings/${listing.id}`}
+                    className="mt-1 block truncate text-sm font-medium hover:opacity-70"
+                  >
+                    {listing.title}
+                  </Link>
+                  <p className="truncate text-xs text-muted">{listing.route}</p>
+                  <p className="mt-1 text-xs text-muted">
+                    {formatEventDate(listing.event_at)} · {formatPrice(listing.price)}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  <form action={markListingSoldAction}>
+                    <input type="hidden" name="id" value={listing.id} />
+                    <button
+                      type="submit"
+                      className="icon-btn size-9 border-transparent"
+                      aria-label={`Mark ${listing.title} as sold`}
+                      title="Mark sold"
                     >
-                      <PencilIcon className="size-4" aria-hidden />
-                      Edit
-                    </Link>
-                    <form action={toggleBoostAction}>
-                      <input type="hidden" name="id" value={listing.id} />
-                      <input type="hidden" name="boosted" value={listing.is_boosted ? "false" : "true"} />
-                      <button type="submit" className="btn-secondary min-h-10 px-3 text-xs">
-                        <SparkIcon className="size-4" aria-hidden />
-                        {listing.is_boosted ? "Remove boost" : "Boost"}
-                      </button>
-                    </form>
-                    <form action={markListingSoldAction}>
-                      <input type="hidden" name="id" value={listing.id} />
-                      <button type="submit" className="btn-secondary min-h-10 px-3 text-xs">
-                        Mark sold
-                      </button>
-                    </form>
-                    <form action={deleteListingAction}>
-                      <input type="hidden" name="id" value={listing.id} />
-                      <ConfirmSubmitButton
-                        message="Delete this listing? This cannot be undone."
-                        className="btn-danger min-h-10 px-3 text-xs"
-                        ariaLabel={`Delete ${listing.title}`}
-                      >
-                        <TrashIcon className="size-4" aria-hidden />
-                        Delete
-                      </ConfirmSubmitButton>
-                    </form>
-                  </div>
+                      <CircleIcon className="size-5" />
+                    </button>
+                  </form>
+                  <Link
+                    href={`/dashboard/listings/${listing.id}/edit`}
+                    className="icon-btn size-9 border-transparent"
+                    aria-label={`Edit ${listing.title}`}
+                    title="Edit"
+                  >
+                    <PencilIcon className="size-4" />
+                  </Link>
+                  <form action={toggleBoostAction}>
+                    <input type="hidden" name="id" value={listing.id} />
+                    <input type="hidden" name="boosted" value={listing.is_boosted ? "false" : "true"} />
+                    <button
+                      type="submit"
+                      className={`icon-btn size-9 border-transparent ${listing.is_boosted ? "text-ink" : ""}`}
+                      aria-label={listing.is_boosted ? "Remove boost" : "Boost this listing"}
+                      title={listing.is_boosted ? "Remove boost" : "Boost"}
+                    >
+                      <SparkIcon className="size-4" />
+                    </button>
+                  </form>
+                  <form action={deleteListingAction}>
+                    <input type="hidden" name="id" value={listing.id} />
+                    <ConfirmSubmitButton
+                      message="Delete this listing? This cannot be undone."
+                      className="icon-btn size-9 border-transparent"
+                      ariaLabel={`Delete ${listing.title}`}
+                    >
+                      <TrashIcon className="size-4" />
+                    </ConfirmSubmitButton>
+                  </form>
                 </div>
               </li>
             ))}
@@ -188,36 +210,36 @@ export default async function DashboardPage({
 
       {past.length > 0 && (
         <section aria-labelledby="past-heading" className="space-y-3">
-          <h2 id="past-heading" className="text-lg font-bold">
+          <h2 id="past-heading" className="text-lg font-medium">
             Sold or expired
           </h2>
-          <ul className="space-y-2">
+          <ul className="divide-y divide-line rounded-3xl border border-line">
             {past.map((listing) => (
-              <li
-                key={listing.id}
-                className="card flex flex-wrap items-center justify-between gap-3 p-4 opacity-80"
-              >
-                <div className="min-w-0">
-                  <Link href={`/listings/${listing.id}`} className="block truncate font-medium">
-                    {listing.title}
-                  </Link>
-                  <p className="text-xs text-muted">
-                    {listing.status === "sold" ? "Marked sold" : "Expired"} ·{" "}
-                    {formatEventDate(listing.event_at)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="badge bg-surface-2 text-muted">
-                    {listing.status === "sold" ? "Sold" : "Expired"}
+              <li key={listing.id} className="flex items-center justify-between gap-3 p-4 sm:p-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted">
+                    <CheckCircleIcon className="size-4" aria-hidden />
                   </span>
+                  <div className="min-w-0">
+                    <Link href={`/listings/${listing.id}`} className="block truncate text-sm hover:opacity-70">
+                      {listing.title}
+                    </Link>
+                    <p className="text-xs text-muted">
+                      {listing.status === "sold" ? "Marked sold" : "Expired"} ·{" "}
+                      {formatEventDate(listing.event_at)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <span className="tag">{listing.status === "sold" ? "Sold" : "Expired"}</span>
                   <form action={deleteListingAction}>
                     <input type="hidden" name="id" value={listing.id} />
                     <ConfirmSubmitButton
                       message="Delete this listing permanently?"
-                      className="btn-ghost text-xs"
+                      className="icon-btn size-9 border-transparent"
                       ariaLabel={`Delete ${listing.title}`}
                     >
-                      <TrashIcon className="size-4" aria-hidden />
+                      <TrashIcon className="size-4" />
                     </ConfirmSubmitButton>
                   </form>
                 </div>

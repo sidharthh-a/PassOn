@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
-import { TicketIcon } from "@/components/icons";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -35,18 +34,20 @@ export default async function LoginPage({
   const error = params.error ? (ERROR_TEXT[params.error] ?? ERROR_TEXT["oauth-failed"]) : undefined;
 
   return (
-    <div className="shell flex min-h-[70vh] max-w-md flex-col justify-center py-10">
-      <div className="card p-6 sm:p-8">
-        <span className="grid size-11 place-items-center rounded-xl bg-brand-soft text-brand">
-          <TicketIcon className="size-6" aria-hidden />
-        </span>
-        <h1 className="mt-4 text-2xl font-black tracking-tight">Sign in to PassOn KTR</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted">
-          You need an account to contact a seller, post a pass, or report a listing. Browsing stays open to
-          everyone. Your name comes from your email address, and you can change it later.
-        </p>
+    <div className="flex min-h-[75vh] items-center justify-center px-5 py-12">
+      <div className="w-full max-w-sm">
+        <div className="mb-7 text-center">
+          <span className="mx-auto grid size-11 place-items-center rounded-full bg-solid text-[15px] font-semibold text-solid-ink">
+            P
+          </span>
+          <h1 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">Sign in to PassOn KTR</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            You need an account to contact a seller, post a pass, or report a listing. Browsing stays open to
+            everyone. Your name comes from your email address, and you can change it later.
+          </p>
+        </div>
 
-        <div className="mt-6">
+        <div className="rounded-[28px] border border-line p-5 sm:p-6">
           {isSupabaseConfigured() ? (
             <LoginForm next={next} error={error} />
           ) : (

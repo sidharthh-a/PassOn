@@ -9,7 +9,7 @@ import { SponsorCard } from "./sponsor-card";
  */
 export function ListingsGrid({ listings, every = 5 }: { listings: Listing[]; every?: number }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2">
       {listings.map((listing, index) => (
         <Fragment key={listing.id}>
           <ListingCard listing={listing} />

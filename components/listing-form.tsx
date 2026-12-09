@@ -6,13 +6,14 @@ import type { ActionState } from "@/lib/actions/listings";
 import { CATEGORIES, type Category, type Listing } from "@/lib/types";
 import { CATEGORY_META, toDateTimeLocalValue } from "@/lib/format";
 import { readListingForm, validateListingInput, type FieldErrors } from "@/lib/validation";
+import { CategoryIcon } from "./category-icon";
 
 const initialState: ActionState = {};
 
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className="btn-primary w-full sm:w-auto" disabled={pending} aria-busy={pending}>
+    <button type="submit" className="btn-primary min-h-12 w-full px-7 sm:w-auto" disabled={pending} aria-busy={pending}>
       {pending ? "Saving…" : label}
     </button>
   );
@@ -64,37 +65,31 @@ export function ListingForm({
       <input type="hidden" name="category" value={category} />
 
       {state.error && (
-        <div role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger">
+        <div role="alert" className="rounded-2xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger">
           {state.error}
         </div>
       )}
 
       <fieldset>
         <legend className="label">Category</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2">
           {CATEGORIES.map((item) => (
             <label
               key={item}
-              className={`flex min-h-16 cursor-pointer flex-col items-start justify-center gap-0.5 rounded-xl border px-3 py-2 text-sm transition ${
-                category === item
-                  ? "border-brand bg-brand-soft text-brand"
-                  : "border-line bg-surface text-muted hover:border-brand/40"
+              className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm transition ${
+                category === item ? "border-ink bg-solid text-solid-ink" : "border-line text-muted hover:text-ink"
               }`}
             >
-              <span className="text-lg leading-none" aria-hidden>
-                {CATEGORY_META[item].emoji}
-              </span>
-              <span className="flex items-center gap-2 font-semibold">
-                <input
-                  type="radio"
-                  name="categoryChoice"
-                  value={item}
-                  checked={category === item}
-                  onChange={() => setCategory(item)}
-                  className="sr-only"
-                />
-                {CATEGORY_META[item].label}
-              </span>
+              <CategoryIcon category={item} className="size-4" />
+              <input
+                type="radio"
+                name="categoryChoice"
+                value={item}
+                checked={category === item}
+                onChange={() => setCategory(item)}
+                className="sr-only"
+              />
+              {CATEGORY_META[item].label}
             </label>
           ))}
         </div>
@@ -142,49 +137,47 @@ export function ListingForm({
         <FieldError id="route-error" message={errors.route} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="eventAt" className="label">
-            Date and time
-          </label>
-          <input
-            id="eventAt"
-            name="eventAt"
-            type="datetime-local"
-            required
-            defaultValue={listing ? toDateTimeLocalValue(listing.event_at) : ""}
-            aria-invalid={Boolean(errors.eventAt)}
-            aria-describedby={errors.eventAt ? "eventAt-error" : "eventAt-hint"}
-            className="input"
-          />
-          <p id="eventAt-hint" className="hint">
-            The listing hides itself automatically after this time.
-          </p>
-          <FieldError id="eventAt-error" message={errors.eventAt} />
-        </div>
+      <div>
+        <label htmlFor="eventAt" className="label">
+          Date and time
+        </label>
+        <input
+          id="eventAt"
+          name="eventAt"
+          type="datetime-local"
+          required
+          defaultValue={listing ? toDateTimeLocalValue(listing.event_at) : ""}
+          aria-invalid={Boolean(errors.eventAt)}
+          aria-describedby={errors.eventAt ? "eventAt-error" : "eventAt-hint"}
+          className="input"
+        />
+        <p id="eventAt-hint" className="hint">
+          The listing hides itself automatically after this time.
+        </p>
+        <FieldError id="eventAt-error" message={errors.eventAt} />
+      </div>
 
-        <div>
-          <label htmlFor="price" className="label">
-            Asking price (₹)
-          </label>
-          <input
-            id="price"
-            name="price"
-            type="text"
-            inputMode="numeric"
-            required
-            maxLength={7}
-            defaultValue={listing ? String(listing.price) : ""}
-            placeholder="350"
-            aria-invalid={Boolean(errors.price)}
-            aria-describedby={errors.price ? "price-error" : "price-hint"}
-            className="input"
-          />
-          <p id="price-hint" className="hint">
-            Enter 0 if you are passing it on for free.
-          </p>
-          <FieldError id="price-error" message={errors.price} />
-        </div>
+      <div>
+        <label htmlFor="price" className="label">
+          Asking price (₹)
+        </label>
+        <input
+          id="price"
+          name="price"
+          type="text"
+          inputMode="numeric"
+          required
+          maxLength={7}
+          defaultValue={listing ? String(listing.price) : ""}
+          placeholder="350"
+          aria-invalid={Boolean(errors.price)}
+          aria-describedby={errors.price ? "price-error" : "price-hint"}
+          className="input"
+        />
+        <p id="price-hint" className="hint">
+          Enter 0 if you are passing it on for free.
+        </p>
+        <FieldError id="price-error" message={errors.price} />
       </div>
 
       <div>
@@ -200,7 +193,7 @@ export function ListingForm({
           placeholder="Seat numbers, PNR status, why you are passing it on…"
           aria-invalid={Boolean(errors.note)}
           aria-describedby={errors.note ? "note-error" : "note-hint"}
-          className="input resize-y"
+          className="input input-area"
         />
         <p id="note-hint" className="hint">
           Do not paste full ticket images, PNRs or ID details. Share those only with the buyer you choose.
@@ -232,15 +225,17 @@ export function ListingForm({
         <FieldError id="whatsapp-error" message={errors.whatsapp} />
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted">
+      <div className="border-t border-line pt-5">
+        <p className="mb-4 text-xs leading-relaxed text-muted">
           By posting you agree to the{" "}
           <a href="/terms" className="link">
             terms
           </a>{" "}
           and confirm you are passing on your own ticket.
         </p>
-        <SubmitButton label={submitLabel} />
+        <div className="sticky bottom-24 z-10 md:static">
+          <SubmitButton label={submitLabel} />
+        </div>
       </div>
     </form>
   );

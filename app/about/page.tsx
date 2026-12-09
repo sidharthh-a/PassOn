@@ -9,10 +9,10 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="shell max-w-3xl space-y-10 py-10 pb-16 legal">
+    <div className="shell max-w-3xl space-y-10 py-12 pb-16 legal">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand">About</p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight text-ink">
+        <p className="eyebrow">About</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">
           A noticeboard for spare tickets around KTR
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed">
@@ -66,10 +66,10 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section id="sponsors" className="card scroll-mt-24 space-y-3 p-5">
+      <section id="sponsors" className="scroll-mt-24 space-y-3 rounded-3xl border border-line p-6">
         <div className="flex items-center gap-2">
-          <SparkIcon className="size-5 text-accent" aria-hidden />
-          <h2 className="m-0 text-lg font-bold">Sponsor slots</h2>
+          <SparkIcon className="size-4 text-muted" aria-hidden />
+          <h2 className="m-0 text-lg font-medium">Sponsor slots</h2>
         </div>
         <p>
           The home page and the browse feed each hold a single sponsor card, reserved for cafes, print shops,

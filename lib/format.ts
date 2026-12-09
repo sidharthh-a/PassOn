@@ -55,6 +55,27 @@ export function formatEventDate(iso: string): string {
   return `${dateFormatter.format(date)} · ${timeFormatter.format(date).toLowerCase()}`;
 }
 
+/** Next few days as chips for the browse date strip, in IST. */
+export function upcomingDays(count = 7): { value: string; weekday: string; day: string }[] {
+  const valueFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const weekdayFormatter = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: TIME_ZONE });
+  const dayFormatter = new Intl.DateTimeFormat("en-IN", { day: "2-digit", timeZone: TIME_ZONE });
+
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(Date.now() + index * 86_400_000);
+    return {
+      value: valueFormatter.format(date),
+      weekday: weekdayFormatter.format(date).toUpperCase(),
+      day: dayFormatter.format(date),
+    };
+  });
+}
+
 export function formatShortDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CategoryIcon } from "@/components/category-icon";
 import { ContactSellerButton } from "@/components/contact-seller-button";
 import { ReportButton } from "@/components/report-button";
-import { CheckIcon, PencilIcon, ShieldIcon, SparkIcon, TicketIcon } from "@/components/icons";
+import { ArrowLeftIcon, CheckIcon, PencilIcon, ShieldIcon, TicketIcon } from "@/components/icons";
 import { CATEGORY_META, formatEventDate, formatPostedAgo, formatPrice, isUpcoming } from "@/lib/format";
 import { getListingById } from "@/lib/listings";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -39,9 +40,10 @@ export default async function ListingPage({ params, searchParams }: Props) {
   const unavailable = sold || !upcoming;
 
   return (
-    <div className="shell max-w-3xl space-y-5 py-8 pb-16">
-      <Link href="/browse" className="btn-ghost -ml-2 text-xs">
-        ← Back to browse
+    <div className="shell max-w-2xl space-y-5 py-10 pb-16">
+      <Link href="/browse" className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted hover:text-ink">
+        <ArrowLeftIcon className="size-3.5" aria-hidden />
+        Back to browse
       </Link>
 
       {created && isOwner && (
@@ -65,66 +67,65 @@ export default async function ListingPage({ params, searchParams }: Props) {
       )}
 
       {unavailable && !isOwner && (
-        <p className="rounded-xl border border-line bg-surface-2 p-3 text-sm text-muted" role="status">
+        <p className="rounded-2xl border border-line p-3 text-sm text-muted" role="status">
           This pass is no longer available.
         </p>
       )}
 
-      <article className="card overflow-hidden">
-        <div className="space-y-5 p-5 sm:p-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="badge bg-surface-2 text-muted">
-              <span aria-hidden>{meta.emoji}</span> {meta.label}
+      <article className="overflow-hidden rounded-3xl border border-line">
+        <div className="space-y-6 p-5 sm:p-7">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-muted">
+              <CategoryIcon category={listing.category} className="size-3.5" />
+              {meta.label}
             </span>
-            {listing.is_boosted && (
-              <span className="badge bg-accent-soft text-accent">
-                <SparkIcon className="size-3" aria-hidden /> Boosted
-              </span>
-            )}
-            {sold && <span className="badge bg-danger-soft text-danger">Sold</span>}
-            {!sold && !upcoming && <span className="badge bg-surface-2 text-muted">Expired</span>}
+            {listing.is_boosted && <span className="tag">Boosted</span>}
+            {sold && <span className="tag">Sold</span>}
+            {!sold && !upcoming && <span className="tag">Expired</span>}
           </div>
 
           <div>
-            <h1 className="text-2xl font-black leading-tight tracking-tight sm:text-3xl">{listing.title}</h1>
+            <h1 className="text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-3xl">
+              {listing.title}
+            </h1>
             <p className="mt-2 text-[15px] text-muted">{listing.route}</p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-line bg-surface-2/60 p-3">
-              <p className="eyebrow">
+          <dl className="divide-y divide-line rounded-2xl border border-line">
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <dt className="eyebrow">
                 {listing.category === "movie" || listing.category === "event" ? "Show time" : "Departs"}
-              </p>
-              <p className="mt-1 text-sm font-semibold">{formatEventDate(listing.event_at)}</p>
+              </dt>
+              <dd className="text-sm font-medium">{formatEventDate(listing.event_at)}</dd>
             </div>
-            <div className="rounded-xl border border-line bg-surface-2/60 p-3">
-              <p className="eyebrow">Asking price</p>
-              <p className="mt-1 text-sm font-semibold text-brand">{formatPrice(listing.price)}</p>
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <dt className="eyebrow">Asking price</dt>
+              <dd className="text-sm font-medium tabular-nums">{formatPrice(listing.price)}</dd>
             </div>
-            <div className="rounded-xl border border-line bg-surface-2/60 p-3">
-              <p className="eyebrow">Posted</p>
-              <p className="mt-1 text-sm font-semibold">{formatPostedAgo(listing.created_at)}</p>
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <dt className="eyebrow">Posted</dt>
+              <dd className="text-sm font-medium">{formatPostedAgo(listing.created_at)}</dd>
             </div>
-          </div>
+          </dl>
 
           {listing.note && (
             <div>
-              <h2 className="text-sm font-semibold">Seller’s note</h2>
-              <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-muted">
+              <h2 className="text-sm font-medium">Seller’s note</h2>
+              <p className="mt-1.5 text-[15px] leading-relaxed whitespace-pre-line text-muted">
                 {listing.note}
               </p>
             </div>
           )}
 
           <div className="flex items-center gap-3 border-t border-line pt-4">
-            <span className="grid size-10 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand">
+            <span className="grid size-10 place-items-center rounded-full bg-surface text-sm font-medium">
               {(listing.seller?.display_name ?? "S").slice(0, 1).toUpperCase()}
             </span>
             <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-sm font-semibold">
+              <p className="flex items-center gap-1.5 text-sm font-medium">
                 {listing.seller?.display_name ?? "Student seller"}
                 {listing.seller?.is_verified && (
-                  <span className="badge bg-brand-soft text-brand">
+                  <span className="tag">
                     <ShieldIcon className="size-3" aria-hidden /> Verified
                   </span>
                 )}
@@ -134,7 +135,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
           </div>
         </div>
 
-        <div className="space-y-3 border-t border-line bg-surface-2/40 p-5 sm:p-7">
+        <div className="space-y-3 border-t border-line bg-surface/60 p-5 sm:p-7">
           {isOwner ? (
             <Link href={`/dashboard/listings/${listing.id}/edit`} className="btn-secondary w-full">
               <PencilIcon className="size-4" aria-hidden />
@@ -152,9 +153,9 @@ export default async function ListingPage({ params, searchParams }: Props) {
         </div>
       </article>
 
-      <section className="card space-y-3 p-5">
-        <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <ShieldIcon className="size-4 text-brand" aria-hidden />
+      <section className="space-y-3 rounded-3xl border border-line p-5">
+        <h2 className="flex items-center gap-2 text-sm font-medium">
+          <ShieldIcon className="size-4 text-muted" aria-hidden />
           Before you pay
         </h2>
         <ul className="space-y-2 text-sm leading-relaxed text-muted">
@@ -165,7 +166,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
             "Train tickets cannot be officially transferred. Never agree to an informal name change.",
           ].map((tip) => (
             <li key={tip} className="flex gap-2">
-              <CheckIcon className="mt-0.5 size-4 shrink-0 text-brand/70" aria-hidden />
+              <CheckIcon className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
               <span>{tip}</span>
             </li>
           ))}
