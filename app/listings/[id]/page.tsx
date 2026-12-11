@@ -20,9 +20,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const listing = await getListingById(id);
   if (!listing) return { title: "Listing not found" };
+  const title = `${listing.title} — ${formatPrice(listing.price)}`;
+  const description = `${CATEGORY_META[listing.category].label} pass · ${listing.route} · ${formatEventDate(listing.event_at)}`;
+
   return {
-    title: `${listing.title} — ${formatPrice(listing.price)}`,
-    description: `${CATEGORY_META[listing.category].label} pass · ${listing.route} · ${formatEventDate(listing.event_at)}`,
+    title,
+    description,
+    alternates: { canonical: `/listings/${listing.id}` },
+    openGraph: {
+      title,
+      description,
+      type: "article",
+      url: `/listings/${listing.id}`,
+      publishedTime: listing.created_at,
+    },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

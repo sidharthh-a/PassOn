@@ -26,7 +26,18 @@ export const metadata: Metadata = {
     title: "PassOn KTR",
     description: "The spare-ticket noticeboard for students around Kattankulathur, Chennai.",
     siteName: "PassOn KTR",
+    locale: "en_IN",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PassOn KTR",
+    description: "Spare train, bus, movie and event passes, passed on between students around KTR.",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "PassOn KTR",
+    statusBarStyle: "default",
   },
 };
 
