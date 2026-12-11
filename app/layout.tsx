@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { BottomNav, SiteFooter } from "@/components/bottom-nav";
@@ -75,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </main>
         <SiteFooter />
         <BottomNav />
+        <Analytics />
       </body>
     </html>
   );
