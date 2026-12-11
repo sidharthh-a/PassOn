@@ -249,6 +249,55 @@
   animation: passon-pop 240ms ease-out;
 }
 
+/* Top bar while a link loads. */
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  height: 2px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  background: var(--ink);
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.route-progress.is-on {
+  opacity: 1;
+  animation: passon-route 8s ease-out forwards;
+}
+
+@keyframes passon-route {
+  0% {
+    transform: scaleX(0.05);
+  }
+  35% {
+    transform: scaleX(0.55);
+  }
+  100% {
+    transform: scaleX(0.9);
+  }
+}
+
+/* Page change: short fade and slide, under 300 ms. */
+.page-enter {
+  animation: passon-page 220ms ease-out;
+}
+
+@keyframes passon-page {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

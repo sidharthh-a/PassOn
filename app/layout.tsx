@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { BottomNav, SiteFooter } from "@/components/bottom-nav";
+import { RouteProgress } from "@/components/route-progress";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/supabase/config";
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-dvh flex-col">
+        <RouteProgress />
         <a
           href="#main"
           className="sr-only rounded-full bg-solid px-4 py-2 font-medium text-solid-ink focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"

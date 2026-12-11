@@ -12,7 +12,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
 
   return (
     <article
-      className={`flex flex-col gap-3.5 border p-5 transition-shadow duration-200 hover:shadow-soft ${
+      className={`flex flex-col gap-3.5 border p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-soft active:scale-[0.995] ${
         boosted
           ? "rounded-3xl border-lavender bg-lavender text-lavender-ink"
           : "rounded-3xl border-line bg-card"
