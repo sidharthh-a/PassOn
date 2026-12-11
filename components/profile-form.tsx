@@ -1,37 +1,14 @@
 "use client";
 
-import { useActionState, useOptimistic, useRef } from "react";
-import { useFormStatus } from "react-dom";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { updateProfileAction, type ActionState } from "@/lib/actions/listings";
 import { CheckCircleIcon } from "./icons";
 
 const initialState: ActionState = {};
 
-function Save() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-secondary shrink-0" disabled={pending} aria-busy={pending}>
-      {pending ? "Saving…" : "Save"}
-    </button>
-  );
-}
-
-function Retry({ onClick }: { onClick: () => void }) {
-  const { pending } = useFormStatus();
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={pending}
-      className="text-xs font-medium text-danger underline decoration-danger/40 underline-offset-4"
-    >
-      {pending ? "Retrying…" : "Try again"}
-    </button>
-  );
-}
-
 export function ProfileNameForm({ currentName }: { currentName: string }) {
-  const [state, formAction] = useActionState(updateProfileAction, initialState);
+  const [state, setState] = useState<ActionState>(initialState);
+  const [pending, startTransition] = useTransition();
   const [optimisticName, showOptimisticName] = useOptimistic(
     currentName,
     (_previous, next: string) => next,
@@ -42,10 +19,17 @@ export function ProfileNameForm({ currentName }: { currentName: string }) {
     <form
       ref={formRef}
       action={(formData) => {
-        // Show the new name at once; React drops it and falls back to the saved
-        // value if the action reports an error.
+        // Show the new name at once; React drops it if the action fails.
         showOptimisticName(String(formData.get("displayName") ?? "").trim() || currentName);
-        formAction(formData);
+        startTransition(async () => {
+          try {
+            setState(await updateProfileAction({}, formData));
+          } catch {
+            // Offline or the server never answered. Keep the old name and offer
+            // a retry instead of sending the whole page to the error boundary.
+            setState({ error: "You appear to be offline." });
+          }
+        });
       }}
       className="mt-3 space-y-2"
     >
@@ -66,7 +50,9 @@ export function ProfileNameForm({ currentName }: { currentName: string }) {
           aria-invalid={Boolean(state.fieldErrors?.displayName || state.error)}
           aria-describedby="displayName-status"
         />
-        <Save />
+        <button type="submit" className="btn-secondary shrink-0" disabled={pending} aria-busy={pending}>
+          {pending ? "Saving…" : "Save"}
+        </button>
       </div>
 
       <div id="displayName-status" aria-live="polite" className="min-h-5 text-xs">
@@ -82,7 +68,14 @@ export function ProfileNameForm({ currentName }: { currentName: string }) {
         ) : state.error ? (
           <span className="inline-flex flex-wrap items-center gap-2" role="alert">
             <span className="text-danger">{state.error} Your old name is still showing.</span>
-            <Retry onClick={() => formRef.current?.requestSubmit()} />
+            <button
+              type="button"
+              onClick={() => formRef.current?.requestSubmit()}
+              disabled={pending}
+              className="text-xs font-medium text-danger underline decoration-danger/40 underline-offset-4"
+            >
+              {pending ? "Retrying…" : "Try again"}
+            </button>
           </span>
         ) : optimisticName !== currentName ? (
           <span className="text-muted">Saving as “{optimisticName}”…</span>

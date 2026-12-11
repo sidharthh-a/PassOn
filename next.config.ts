@@ -15,7 +15,9 @@ const isDev = process.env.NODE_ENV !== "production";
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
+  // vercel.live is Vercel's own preview toolbar; it is only injected on
+  // preview deployments, never on production.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com https://vercel.live`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
@@ -27,6 +29,7 @@ const contentSecurityPolicy = [
     "https://*.ingest.us.sentry.io",
     "https://vitals.vercel-insights.com",
     "https://va.vercel-scripts.com",
+    "https://vercel.live",
     isDev ? "ws://localhost:3000 http://localhost:3000" : "",
   ]
     .filter(Boolean)
