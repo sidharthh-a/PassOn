@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test": "node --test lib/rate-limit/rate-limit.test.ts",
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {

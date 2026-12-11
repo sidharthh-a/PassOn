@@ -1,5 +1,15 @@
-import { createHash } from "node:crypto";
+import * as Sentry from "@sentry/nextjs";
 import { createServerSupabase } from "./supabase/server";
+import {
+  createRateLimiter,
+  rateLimitMessage,
+  type CounterStore,
+  type RateLimitOptions,
+  type RateLimitResult,
+} from "./rate-limit/core";
+
+export { rateLimitMessage };
+export type { RateLimitOptions, RateLimitResult };
 
 /**
  * Fixed-window rate limiting with two backends:
@@ -7,7 +17,8 @@ import { createServerSupabase } from "./supabase/server";
  *  1. Upstash Redis over its REST API, when UPSTASH_REDIS_REST_URL and
  *     UPSTASH_REDIS_REST_TOKEN are set (no extra dependency).
  *  2. A Supabase counter table (consume_rate_limit), so the limit still works
- *     before Upstash is connected.
+ *     before Upstash is connected. The RPC counts inside one upsert, so two
+ *     concurrent requests cannot both read the same old count.
  *
  * Identifiers are hashed before they leave the process, so an email address or
  * IP is never stored in plain text in either store.
@@ -16,100 +27,83 @@ import { createServerSupabase } from "./supabase/server";
 const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL ?? "").replace(/\/$/, "");
 const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN ?? "";
 
-export interface RateLimitResult {
-  ok: boolean;
-  remaining: number;
-  retryAfterSeconds: number;
-}
+const upstashStore: CounterStore = {
+  async consume(key, limit, windowSeconds) {
+    const response = await fetch(`${UPSTASH_URL}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${UPSTASH_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify([
+        ["INCR", key],
+        ["EXPIRE", key, String(windowSeconds), "NX"],
+        ["TTL", key],
+      ]),
+      cache: "no-store",
+    });
 
-function limitKey(bucket: string, identifier: string): string {
-  const hash = createHash("sha256").update(identifier.trim().toLowerCase()).digest("hex").slice(0, 40);
-  return `passon:rl:${bucket}:${hash}`;
-}
+    if (!response.ok) throw new Error(`Upstash HTTP ${response.status}`);
 
-async function upstashLimit(key: string, limit: number, windowSeconds: number): Promise<RateLimitResult> {
-  const response = await fetch(`${UPSTASH_URL}/pipeline`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${UPSTASH_TOKEN}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify([
-      ["INCR", key],
-      ["EXPIRE", key, String(windowSeconds), "NX"],
-      ["TTL", key],
-    ]),
-    cache: "no-store",
-  });
+    const rows = (await response.json()) as { result?: number | string }[];
+    const count = Number(rows[0]?.result ?? 0);
+    const ttl = Number(rows[2]?.result ?? windowSeconds);
+    return { remaining: limit - count, retryAfterSeconds: ttl > 0 ? ttl : windowSeconds };
+  },
 
-  if (!response.ok) throw new Error(`Upstash HTTP ${response.status}`);
+  async clear(key) {
+    const response = await fetch(`${UPSTASH_URL}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${UPSTASH_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify([["DEL", key]]),
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Upstash HTTP ${response.status}`);
+  },
+};
 
-  const rows = (await response.json()) as { result?: number | string }[];
-  const count = Number(rows[0]?.result ?? 0);
-  const ttl = Number(rows[2]?.result ?? windowSeconds);
-  const remaining = limit - count;
+const supabaseStore: CounterStore = {
+  async consume(key, limit, windowSeconds) {
+    const supabase = await createServerSupabase();
+    if (!supabase) throw new Error("Supabase is not configured");
 
-  return {
-    ok: remaining >= 0,
-    remaining: Math.max(0, remaining),
-    retryAfterSeconds: remaining >= 0 ? 0 : ttl > 0 ? ttl : windowSeconds,
-  };
-}
+    const { data, error } = await supabase.rpc("consume_rate_limit", {
+      p_key: key,
+      p_limit: limit,
+      p_window_seconds: windowSeconds,
+    });
+    if (error) throw new Error(error.message);
 
-async function supabaseLimit(
-  key: string,
-  limit: number,
-  windowSeconds: number,
-): Promise<RateLimitResult> {
-  const supabase = await createServerSupabase();
-  if (!supabase) throw new Error("Supabase is not configured");
+    const row = (Array.isArray(data) ? data[0] : data) as
+      | { remaining?: number; retry_after?: number }
+      | null;
+    return {
+      remaining: Number(row?.remaining ?? 0),
+      retryAfterSeconds: Number(row?.retry_after ?? windowSeconds),
+    };
+  },
 
-  const { data, error } = await supabase.rpc("consume_rate_limit", {
-    p_key: key,
-    p_limit: limit,
-    p_window_seconds: windowSeconds,
-  });
-  if (error) throw new Error(error.message);
+  async clear(key) {
+    const supabase = await createServerSupabase();
+    if (!supabase) throw new Error("Supabase is not configured");
+    const { error } = await supabase.rpc("clear_rate_limit", { p_key: key });
+    if (error) throw new Error(error.message);
+  },
+};
 
-  const remaining = typeof data === "number" ? data : 0;
-  return {
-    ok: remaining >= 0,
-    remaining: Math.max(0, remaining),
-    retryAfterSeconds: remaining >= 0 ? 0 : windowSeconds,
-  };
-}
+const store: CounterStore = UPSTASH_URL && UPSTASH_TOKEN ? upstashStore : supabaseStore;
 
-/**
- * Count one attempt against `bucket` for `identifier`.
- * Fails open (with a log) when both stores are down: a database outage must not
- * lock every student out of the site.
- */
-export async function rateLimit(
-  bucket: string,
-  identifier: string,
-  limit: number,
-  windowSeconds: number,
-): Promise<RateLimitResult> {
-  const key = limitKey(bucket, identifier);
+const limiter = createRateLimiter(store, (error, bucket) => {
+  console.error(`rate limit failed (${bucket})`, error);
+  // Inert without SENTRY_DSN; still useful once a DSN is set.
+  Sentry.captureException(error, { tags: { area: "rate-limit", bucket } });
+});
 
-  if (UPSTASH_URL && UPSTASH_TOKEN) {
-    try {
-      return await upstashLimit(key, limit, windowSeconds);
-    } catch (error) {
-      console.error("rate limit (upstash) failed", error);
-    }
-  }
+/** Count one attempt against `bucket` for `identifier`. */
+export const rateLimit = limiter.limit;
 
-  try {
-    return await supabaseLimit(key, limit, windowSeconds);
-  } catch (error) {
-    console.error("rate limit (supabase) failed", error);
-    return { ok: true, remaining: limit, retryAfterSeconds: 0 };
-  }
-}
-
-/** Shared wording so every limited form explains itself the same way. */
-export function rateLimitMessage(result: RateLimitResult): string {
-  const minutes = Math.max(1, Math.ceil(result.retryAfterSeconds / 60));
-  return `Too many attempts. Please wait ${minutes} minute${minutes === 1 ? "" : "s"} and try again.`;
-}
+/** Forgets a bucket, e.g. after a correct password, so an attacker cannot keep the owner out. */
+export const clearRateLimit = limiter.clear;

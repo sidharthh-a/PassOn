@@ -1,6 +1,8 @@
 "use server";
 
+import { isUuid } from "@/lib/validation";
 import { rateLimit, rateLimitMessage } from "@/lib/rate-limit";
+import { setRetryAfter } from "@/lib/request";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 /**
@@ -13,18 +15,22 @@ export async function getSellerContactAction(
 ): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const supabase = await createServerSupabase();
   if (!supabase) return { ok: false, error: "Contacting sellers is unavailable until the site is connected." };
-  if (!/^[0-9a-f-]{36}$/i.test(listingId)) return { ok: false, error: "That listing could not be found." };
+  if (!isUuid(listingId)) return { ok: false, error: "That listing could not be found." };
 
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return { ok: false, error: "Please sign in to contact the seller." };
 
   // One account must not be able to walk the board and collect numbers.
-  const attempt = await rateLimit("contact-seller", userData.user.id, 30, 3600);
-  if (!attempt.ok) return { ok: false, error: rateLimitMessage(attempt) };
+  const attempt = await rateLimit("contact-seller", userData.user.id, 30, 3600, { failClosed: true });
+  if (!attempt.ok) {
+    await setRetryAfter(attempt.retryAfterSeconds);
+    return { ok: false, error: rateLimitMessage(attempt) };
+  }
 
   const { data, error } = await supabase.rpc("get_seller_contact", { p_listing_id: listingId });
   if (error) {
-    if (/login/i.test(error.message)) return { ok: false, error: "Please sign in to contact the seller." };
+    // 42501 is the function's "Login required" errcode.
+    if (error.code === "42501") return { ok: false, error: "Please sign in to contact the seller." };
     return { ok: false, error: "This listing is no longer available." };
   }
 

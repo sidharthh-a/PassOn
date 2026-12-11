@@ -1,6 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
+import { RETRY_AFTER_COOKIE } from "@/lib/auth/next";
+
+/**
+ * Copies the wait set by a rate-limited action into a real Retry-After header,
+ * then clears the helper cookie.
+ */
+function withRetryAfter(request: NextRequest, response: NextResponse): NextResponse {
+  const seconds = request.cookies.get(RETRY_AFTER_COOKIE)?.value;
+  if (seconds && /^\d+$/.test(seconds)) {
+    response.headers.set("Retry-After", seconds);
+    response.cookies.set(RETRY_AFTER_COOKIE, "", { maxAge: 0, path: "/" });
+  }
+  return response;
+}
 
 /**
  * Refreshes the Supabase auth cookie on navigation so sessions do not
@@ -8,7 +22,7 @@ import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/sup
  */
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured()) {
-    return NextResponse.next({ request });
+    return withRetryAfter(request, NextResponse.next({ request }));
   }
 
   let response = NextResponse.next({ request });
@@ -39,7 +53,7 @@ export async function proxy(request: NextRequest) {
     // Ignore network hiccups — the page-level auth checks still apply.
   }
 
-  return response;
+  return withRetryAfter(request, response);
 }
 
 export const config = {

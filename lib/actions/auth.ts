@@ -3,22 +3,25 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import type { AuthError } from "@supabase/supabase-js";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/supabase/config";
 import { NEXT_COOKIE, NEXT_COOKIE_MAX_AGE, safeNextPath } from "@/lib/auth/next";
-import { clientIp } from "@/lib/request";
-import { rateLimit, rateLimitMessage } from "@/lib/rate-limit";
+import { clientIp, setRetryAfter } from "@/lib/request";
+import { clearRateLimit, rateLimit, rateLimitMessage, type RateLimitResult } from "@/lib/rate-limit";
 import { validateEmail } from "@/lib/validation";
 
 export type PasswordAuthState = {
   error?: string;
   fieldErrors?: Record<string, string>;
+  retryAfterSeconds?: number;
 };
 
 export type ResetRequestState = {
   error?: string;
   fieldErrors?: Record<string, string>;
   sentTo?: string;
+  retryAfterSeconds?: number;
 };
 
 function finish(next: string): never {
@@ -27,8 +30,37 @@ function finish(next: string): never {
 }
 
 /**
+ * Supabase reports auth failures with a stable `code` plus a status. Prefer the
+ * code over matching the message text, which can change.
+ */
+function authProblem(error: AuthError): string | undefined {
+  return error.code ?? undefined;
+}
+
+function isTooMany(error: AuthError): boolean {
+  const code = authProblem(error);
+  return (
+    code === "over_request_rate_limit" ||
+    code === "over_email_send_rate_limit" ||
+    code === "rate_limit_exceeded" ||
+    error.status === 429
+  );
+}
+
+async function blocked(
+  result: RateLimitResult,
+): Promise<{ error: string; retryAfterSeconds: number }> {
+  await setRetryAfter(result.retryAfterSeconds);
+  return { error: rateLimitMessage(result), retryAfterSeconds: result.retryAfterSeconds };
+}
+
+/**
  * Email and password. Supabase auto-confirms signups, so a new account is
  * usable at once and no email has to be delivered.
+ *
+ * Two separate buckets run on every attempt: one per email address and one per
+ * network address. The address bucket only fills after 20 wrong passwords and
+ * is cleared by a correct one, so one noisy attacker cannot lock the owner out.
  */
 export async function passwordAuthAction(
   _prev: PasswordAuthState,
@@ -45,18 +77,26 @@ export async function passwordAuthAction(
   else if (password.length > 72) fieldErrors.password = "Keep the password under 72 characters.";
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
-  // Password guessing is limited per address and per network address.
   const ip = await clientIp();
-  const perAccount = await rateLimit(
-    mode === "signup" ? "signup" : "login",
-    `${ip}|${email}`,
-    mode === "signup" ? 5 : 8,
-    mode === "signup" ? 3600 : 900,
-  );
-  if (!perAccount.ok) return { error: rateLimitMessage(perAccount) };
+  const ipWindow = mode === "signup" ? 3600 : 900;
 
-  const perIp = await rateLimit(`${mode}-ip`, ip, mode === "signup" ? 10 : 30, 900);
-  if (!perIp.ok) return { error: rateLimitMessage(perIp) };
+  const perIp = await rateLimit(
+    mode === "signup" ? "signup-ip" : "login-ip",
+    ip,
+    mode === "signup" ? 10 : 8,
+    ipWindow,
+    { failClosed: true },
+  );
+  if (!perIp.ok) return blocked(perIp);
+
+  const perEmail = await rateLimit(
+    mode === "signup" ? "signup-email" : "login-email",
+    email!,
+    mode === "signup" ? 5 : 20,
+    mode === "signup" ? 3600 : 900,
+    { failClosed: true },
+  );
+  if (!perEmail.ok) return blocked(perEmail);
 
   const supabase = await createServerSupabase();
   if (!supabase) return { error: "Sign-in needs Supabase to be configured." };
@@ -64,13 +104,12 @@ export async function passwordAuthAction(
   if (mode === "signup") {
     const { data, error } = await supabase.auth.signUp({ email: email!, password });
     if (error) {
-      if (/already registered|already exists/i.test(error.message)) {
+      const code = authProblem(error);
+      if (code === "user_already_exists" || code === "email_exists") {
         return { fieldErrors: { email: "This email already has an account. Sign in instead." } };
       }
-      if (/rate limit|too many/i.test(error.message)) {
-        return { error: "Too many attempts. Wait a minute and try again." };
-      }
-      if (/password/i.test(error.message)) {
+      if (isTooMany(error)) return { error: "Too many attempts. Wait a minute and try again." };
+      if (code === "weak_password" || code === "validation_failed") {
         return { fieldErrors: { password: "That password was not accepted. Use at least 8 characters." } };
       }
       return { error: "We could not create your account. Please try again." };
@@ -83,14 +122,17 @@ export async function passwordAuthAction(
 
   const { error } = await supabase.auth.signInWithPassword({ email: email!, password });
   if (error) {
-    if (/invalid login/i.test(error.message)) return { error: "That email or password is wrong." };
-    if (/email not confirmed/i.test(error.message)) return { error: "This email is not confirmed yet." };
-    if (/rate limit|too many/i.test(error.message)) {
-      return { error: "Too many attempts. Wait a minute and try again." };
+    const code = authProblem(error);
+    if (code === "invalid_credentials" || error.status === 400) {
+      return { error: "That email or password is wrong." };
     }
+    if (code === "email_not_confirmed") return { error: "This email is not confirmed yet." };
+    if (isTooMany(error)) return { error: "Too many attempts. Wait a minute and try again." };
     return { error: "We could not sign you in. Please try again." };
   }
 
+  // Correct password: forget the address bucket so earlier noise cannot bite.
+  await clearRateLimit("login-email", email!);
   finish(next);
 }
 
@@ -139,11 +181,11 @@ export async function requestPasswordResetAction(
   if (!email) return { fieldErrors: { email: "Enter a valid email address." } };
 
   const ip = await clientIp();
-  const perEmail = await rateLimit("reset-email", email, 3, 3600);
-  if (!perEmail.ok) return { error: rateLimitMessage(perEmail) };
+  const perEmail = await rateLimit("reset-email", email, 3, 3600, { failClosed: true });
+  if (!perEmail.ok) return blocked(perEmail);
 
-  const perIp = await rateLimit("reset-ip", ip, 10, 3600);
-  if (!perIp.ok) return { error: rateLimitMessage(perIp) };
+  const perIp = await rateLimit("reset-ip", ip, 10, 3600, { failClosed: true });
+  if (!perIp.ok) return blocked(perIp);
 
   const supabase = await createServerSupabase();
   if (!supabase) return { error: "Password reset needs Supabase to be configured." };
@@ -152,7 +194,7 @@ export async function requestPasswordResetAction(
     redirectTo: `${siteUrl()}/auth/callback?next=/reset-password`,
   });
 
-  if (error && /rate limit|too many/i.test(error.message)) {
+  if (error && isTooMany(error)) {
     return { error: "Too many requests. Wait a minute and try again." };
   }
 
@@ -181,13 +223,14 @@ export async function updatePasswordAction(
     return { error: "That reset link has expired. Ask for a new link." };
   }
 
-  const attempt = await rateLimit("password-change", data.user.id, 10, 3600);
-  if (!attempt.ok) return { error: rateLimitMessage(attempt) };
+  const attempt = await rateLimit("password-change", data.user.id, 10, 3600, { failClosed: true });
+  if (!attempt.ok) return blocked(attempt);
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
-    if (/same password/i.test(error.message)) return { error: "Choose a password you have not used here before." };
-    if (/weak|password/i.test(error.message)) {
+    const code = authProblem(error);
+    if (code === "same_password") return { error: "Choose a password you have not used here before." };
+    if (code === "weak_password") {
       return { fieldErrors: { password: "That password was not accepted. Use at least 8 characters." } };
     }
     return { error: "We could not save your password. Please try again." };
