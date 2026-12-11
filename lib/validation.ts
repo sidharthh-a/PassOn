@@ -149,11 +149,14 @@ const eventAtField = z.string().superRefine((value, ctx) => {
   }
 });
 
-const whatsappField = z.string().superRefine((value, ctx) => {
-  if (!normalizeWhatsapp(value)) {
-    ctx.addIssue({ code: "custom", message: "Enter a valid 10-digit Indian mobile number." });
-  }
-});
+const whatsappField = z
+  .string()
+  .max(20, "Enter a valid 10-digit Indian mobile number.")
+  .superRefine((value, ctx) => {
+    if (!normalizeWhatsapp(value)) {
+      ctx.addIssue({ code: "custom", message: "Enter a valid 10-digit Indian mobile number." });
+    }
+  });
 
 const listingSchema = z.object({
   title: textField(

@@ -7,7 +7,7 @@ import { SafetyBanner } from "@/components/safety-banner";
 import { SetupNotice } from "@/components/setup-notice";
 import { SponsorCard } from "@/components/sponsor-card";
 import { CATEGORY_META } from "@/lib/format";
-import { getFeed } from "@/lib/listings";
+import { getFeed, getLiveCount } from "@/lib/listings";
 import { CATEGORIES } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -32,9 +32,10 @@ export default async function HomePage({
 }: {
   searchParams: Promise<{ deleted?: string }>;
 }) {
-  const { listings, configured } = await getFeed({ limit: 6 });
+  const [{ listings, configured }, liveTotal] = await Promise.all([getFeed({ limit: 6 }), getLiveCount()]);
   const { deleted } = await searchParams;
-  const liveCount = listings.length;
+  // The counter shows the board total, not the six cards fetched above.
+  const liveCount = liveTotal ?? listings.length;
 
   return (
     <div className="pb-16">

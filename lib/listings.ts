@@ -41,18 +41,25 @@ export interface FeedFilters {
   /** ISO date (YYYY-MM-DD) in IST; listings on that calendar day only. */
   date?: string;
   sort?: "soonest" | "newest" | "cheapest";
+  /** Page size. Browse passes 24; the home page asks for 6. */
   limit?: number;
+  /** 1-based page number. */
+  page?: number;
 }
 
 export interface FeedResult {
   listings: Listing[];
   configured: boolean;
   error: string | null;
+  /** True when another page exists after this one. */
+  hasMore: boolean;
 }
+
+export const BROWSE_PAGE_SIZE = 24;
 
 export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
   const supabase = await createServerSupabase();
-  if (!supabase) return { listings: [], configured: false, error: null };
+  if (!supabase) return { listings: [], configured: false, error: null, hasMore: false };
 
   let query = supabase
     .from("listings")
@@ -86,12 +93,38 @@ export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
     query = query.order("is_boosted", { ascending: false }).order("event_at", { ascending: true });
   }
 
-  const { data, error } = await query.limit(filters.limit ?? 60);
+  const pageSize = filters.limit ?? BROWSE_PAGE_SIZE;
+  const page = Math.max(1, Math.trunc(filters.page ?? 1));
+  const from = (page - 1) * pageSize;
+
+  // One extra row tells us whether a next page exists.
+  const { data, error } = await query.range(from, from + pageSize);
 
   if (error) {
-    return { listings: [], configured: true, error: error.message };
+    return { listings: [], configured: true, error: error.message, hasMore: false };
   }
-  return { listings: (data as unknown as RawListing[]).map(mapListing), configured: true, error: null };
+  const rows = (data as unknown as RawListing[]).map(mapListing);
+  return {
+    listings: rows.slice(0, pageSize),
+    configured: true,
+    error: null,
+    hasMore: rows.length > pageSize,
+  };
+}
+
+/** True number of live passes, independent of any page size. */
+export async function getLiveCount(): Promise<number | null> {
+  const supabase = await createServerSupabase();
+  if (!supabase) return null;
+
+  const { count, error } = await supabase
+    .from("listings")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "active")
+    .gte("event_at", new Date().toISOString());
+
+  if (error) return null;
+  return count ?? 0;
 }
 
 export async function getListingById(id: string): Promise<Listing | null> {
@@ -114,7 +147,10 @@ export async function getMyListings(): Promise<Listing[]> {
     .from("listings")
     .select(LISTING_COLUMNS)
     .eq("seller_id", userData.user.id)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    // A seller can post 5 a day, so 100 covers months of history and keeps the
+    // dashboard payload bounded.
+    .limit(100);
 
   if (error || !data) return [];
   return (data as unknown as RawListing[]).map(mapListing);

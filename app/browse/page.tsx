@@ -6,7 +6,7 @@ import { ListingsGrid } from "@/components/listings-grid";
 import { SafetyBanner } from "@/components/safety-banner";
 import { SetupNotice } from "@/components/setup-notice";
 import { CATEGORY_META, upcomingDays } from "@/lib/format";
-import { getFeed } from "@/lib/listings";
+import { BROWSE_PAGE_SIZE, getFeed } from "@/lib/listings";
 import { isValidCategory } from "@/lib/validation";
 import type { Category } from "@/lib/types";
 
@@ -22,7 +22,20 @@ type SearchParams = {
   category?: string | string[];
   date?: string | string[];
   sort?: string | string[];
+  page?: string | string[];
 };
+
+/** Keeps every filter while changing only the page number. */
+function pageHref(params: SearchParams, page: number): string {
+  const query = new URLSearchParams();
+  for (const key of ["q", "category", "date", "sort"] as const) {
+    const value = first(params[key]);
+    if (value) query.set(key, value);
+  }
+  if (page > 1) query.set("page", String(page));
+  const search = query.toString();
+  return search ? `/browse?${search}` : "/browse";
+}
 
 function first(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0] ?? "";
@@ -38,8 +51,17 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : "";
   const sortParam = first(params.sort);
   const sort = sortParam === "newest" || sortParam === "cheapest" ? sortParam : "soonest";
+  const pageParam = Number.parseInt(first(params.page), 10);
+  const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.min(pageParam, 500) : 1;
 
-  const { listings, configured, error } = await getFeed({ q, category, date, sort });
+  const { listings, configured, error, hasMore } = await getFeed({
+    q,
+    category,
+    date,
+    sort,
+    page,
+    limit: BROWSE_PAGE_SIZE,
+  });
 
   return (
     <div className="shell space-y-6 py-10 pb-16">
@@ -69,7 +91,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
       {(q || date || category !== "all") && (
         <p className="text-xs text-muted">
-          Showing {listings.length} result{listings.length === 1 ? "" : "s"}
+          Page {page} · {listings.length} result{listings.length === 1 ? "" : "s"}
           {category !== "all" ? ` in ${CATEGORY_META[category].plural}` : ""}
           {q ? ` for “${q}”` : ""}
           {date ? ` on ${date}` : ""}.
@@ -92,6 +114,26 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
               : { href: "/dashboard/new", label: "Post a pass" }
           }
         />
+      )}
+
+      {(page > 1 || hasMore) && (
+        <nav aria-label="Pagination" className="flex items-center justify-between gap-3 border-t border-line pt-5">
+          {page > 1 ? (
+            <Link href={pageHref(params, page - 1)} className="btn-secondary min-h-11" rel="prev">
+              Previous page
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="text-xs text-muted">Page {page}</span>
+          {hasMore ? (
+            <Link href={pageHref(params, page + 1)} className="btn-secondary min-h-11" rel="next">
+              Next page
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
       )}
 
       <SafetyBanner />
