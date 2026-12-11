@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { isUuid } from "@/lib/validation";
 
 export type AdminState = { error?: string; success?: string };
 
@@ -26,9 +27,9 @@ export async function setSellerVerifiedAction(formData: FormData): Promise<void>
   const auth = await requireAdmin();
   if (!auth.supabase || auth.error) return;
 
-  const sellerId = String(formData.get("sellerId") ?? "");
+  const sellerId = formData.get("sellerId");
   const verified = String(formData.get("verified") ?? "") === "true";
-  if (!/^[0-9a-f-]{36}$/i.test(sellerId)) return;
+  if (!isUuid(sellerId)) return;
 
   await auth.supabase.rpc("admin_set_verified", { p_seller: sellerId, p_verified: verified });
   refreshAdminViews();
@@ -38,10 +39,24 @@ export async function adminRemoveListingAction(formData: FormData): Promise<void
   const auth = await requireAdmin();
   if (!auth.supabase || auth.error) return;
 
-  const listingId = String(formData.get("listingId") ?? "");
-  if (!/^[0-9a-f-]{36}$/i.test(listingId)) return;
+  const listingId = formData.get("listingId");
+  if (!isUuid(listingId)) return;
 
   await auth.supabase.rpc("admin_remove_listing", { p_listing: listingId });
+  refreshAdminViews();
+}
+
+/** Hides a pass from the board without deleting its reports. */
+export async function adminSetListingStatusAction(formData: FormData): Promise<void> {
+  const auth = await requireAdmin();
+  if (!auth.supabase || auth.error) return;
+
+  const listingId = formData.get("listingId");
+  const status = String(formData.get("status") ?? "");
+  if (!isUuid(listingId)) return;
+  if (status !== "active" && status !== "hidden") return;
+
+  await auth.supabase.rpc("admin_set_listing_status", { p_listing: listingId, p_status: status });
   refreshAdminViews();
 }
 
@@ -49,9 +64,9 @@ export async function adminResolveReportAction(formData: FormData): Promise<void
   const auth = await requireAdmin();
   if (!auth.supabase || auth.error) return;
 
-  const reportId = String(formData.get("reportId") ?? "");
+  const reportId = formData.get("reportId");
   const status = String(formData.get("status") ?? "resolved");
-  if (!/^[0-9a-f-]{36}$/i.test(reportId)) return;
+  if (!isUuid(reportId)) return;
   if (status !== "resolved" && status !== "dismissed" && status !== "open") return;
 
   await auth.supabase.rpc("admin_resolve_report", { p_report: reportId, p_status: status });

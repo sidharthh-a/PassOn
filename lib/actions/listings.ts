@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
   MAX_LISTINGS_PER_DAY,
-  cleanText,
+  isUuid,
   readListingForm,
+  validateDisplayName,
   validateListingInput,
   type FieldErrors,
 } from "@/lib/validation";
@@ -26,6 +27,12 @@ function refreshListingViews(listingId?: string) {
   revalidatePath("/browse");
   revalidatePath("/dashboard");
   if (listingId) revalidatePath(`/listings/${listingId}`);
+}
+
+/** All listing ids arrive from the browser; accept only UUIDs. */
+function readListingId(formData: FormData): string | null {
+  const id = formData.get("id");
+  return isUuid(id) ? id : null;
 }
 
 /** Turns Postgres/PostgREST errors into something a student can act on. */
@@ -91,8 +98,8 @@ export async function updateListingAction(_prev: ActionState, formData: FormData
   const auth = await requireSeller();
   if (!auth.supabase || !auth.user) return { error: auth.error ?? "Please sign in to continue." };
 
-  const id = String(formData.get("id") ?? "");
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: "That listing could not be found." };
+  const id = readListingId(formData);
+  if (!id) return { error: "That listing could not be found." };
 
   const parsed = validateListingInput(readListingForm(formData));
   if (!parsed.ok) return { fieldErrors: parsed.errors };
@@ -115,8 +122,8 @@ export async function markListingSoldAction(formData: FormData): Promise<void> {
   const auth = await requireSeller();
   if (!auth.supabase || !auth.user) return;
 
-  const id = String(formData.get("id") ?? "");
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  const id = readListingId(formData);
+  if (!id) return;
 
   await auth.supabase
     .from("listings")
@@ -131,8 +138,8 @@ export async function deleteListingAction(formData: FormData): Promise<void> {
   const auth = await requireSeller();
   if (!auth.supabase || !auth.user) return;
 
-  const id = String(formData.get("id") ?? "");
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  const id = readListingId(formData);
+  if (!id) return;
 
   await auth.supabase.from("listings").delete().eq("id", id).eq("seller_id", auth.user.id);
 
@@ -143,9 +150,9 @@ export async function toggleBoostAction(formData: FormData): Promise<void> {
   const auth = await requireSeller();
   if (!auth.supabase || !auth.user) return;
 
-  const id = String(formData.get("id") ?? "");
+  const id = readListingId(formData);
   const boosted = String(formData.get("boosted") ?? "") === "true";
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  if (!id) return;
 
   await auth.supabase
     .from("listings")
@@ -160,10 +167,9 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
   const auth = await requireSeller();
   if (!auth.supabase || !auth.user) return { error: auth.error ?? "Please sign in to continue." };
 
-  const displayName = cleanText(formData.get("displayName"));
-
-  if (displayName.length < 2) return { fieldErrors: { displayName: "Use at least 2 characters." } };
-  if (displayName.length > 40) return { fieldErrors: { displayName: "Keep it under 40 characters." } };
+  const parsedName = validateDisplayName(formData.get("displayName"));
+  if (parsedName.error) return { fieldErrors: { displayName: parsedName.error } };
+  const displayName = parsedName.name;
 
   const { error } = await auth.supabase
     .from("profiles")

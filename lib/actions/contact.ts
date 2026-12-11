@@ -1,5 +1,6 @@
 "use server";
 
+import { rateLimit, rateLimitMessage } from "@/lib/rate-limit";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 /**
@@ -16,6 +17,10 @@ export async function getSellerContactAction(
 
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return { ok: false, error: "Please sign in to contact the seller." };
+
+  // One account must not be able to walk the board and collect numbers.
+  const attempt = await rateLimit("contact-seller", userData.user.id, 30, 3600);
+  if (!attempt.ok) return { ok: false, error: rateLimitMessage(attempt) };
 
   const { data, error } = await supabase.rpc("get_seller_contact", { p_listing_id: listingId });
   if (error) {

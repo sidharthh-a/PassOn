@@ -6,6 +6,7 @@ import { FlagIcon, ShieldIcon, TrashIcon } from "@/components/icons";
 import {
   adminRemoveListingAction,
   adminResolveReportAction,
+  adminSetListingStatusAction,
   setSellerVerifiedAction,
 } from "@/lib/actions/admin";
 import { formatEventDate, formatPostedAgo, formatPrice } from "@/lib/format";
@@ -222,16 +223,30 @@ export default async function AdminPage() {
                   )}
                 </div>
               </div>
-              <form action={adminRemoveListingAction}>
-                <input type="hidden" name="listingId" value={listing.id} />
-                <ConfirmSubmitButton
-                  message={`Remove "${listing.title}" from the site?`}
-                  className="btn-danger min-h-9 px-3 text-xs"
-                >
-                  <TrashIcon className="size-4" aria-hidden />
-                  Remove
-                </ConfirmSubmitButton>
-              </form>
+                            <div className="flex flex-wrap items-center gap-2">
+                {listing.status !== "sold" && (
+                  <form action={adminSetListingStatusAction}>
+                    <input type="hidden" name="listingId" value={listing.id} />
+                    <input
+                      type="hidden"
+                      name="status"
+                      value={listing.status === "hidden" ? "active" : "hidden"}
+                    />
+                    <button type="submit" className="btn-secondary min-h-9 px-3 text-xs">
+                      {listing.status === "hidden" ? "Show on board" : "Hide from board"}
+                    </button>
+                  </form>
+                )}
+                <form action={adminRemoveListingAction}>
+                  <input type="hidden" name="listingId" value={listing.id} />
+                  <ConfirmSubmitButton
+                    message={`Remove "${listing.title}" from the site?`}
+                    className="btn-danger min-h-9 px-3 text-xs"
+                  >
+                    <TrashIcon className="size-4" aria-hidden /> Remove
+                  </ConfirmSubmitButton>
+                </form>
+              </div>
             </div>
           ))}
         </div>

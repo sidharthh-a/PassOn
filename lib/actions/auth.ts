@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/supabase/config";
 import { NEXT_COOKIE, NEXT_COOKIE_MAX_AGE, safeNextPath } from "@/lib/auth/next";
+import { clientIp } from "@/lib/request";
+import { rateLimit, rateLimitMessage } from "@/lib/rate-limit";
 import { validateEmail } from "@/lib/validation";
 
 export type PasswordAuthState = {
@@ -42,6 +44,19 @@ export async function passwordAuthAction(
   if (password.length < 8) fieldErrors.password = "Use at least 8 characters.";
   else if (password.length > 72) fieldErrors.password = "Keep the password under 72 characters.";
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
+
+  // Password guessing is limited per address and per network address.
+  const ip = await clientIp();
+  const perAccount = await rateLimit(
+    mode === "signup" ? "signup" : "login",
+    `${ip}|${email}`,
+    mode === "signup" ? 5 : 8,
+    mode === "signup" ? 3600 : 900,
+  );
+  if (!perAccount.ok) return { error: rateLimitMessage(perAccount) };
+
+  const perIp = await rateLimit(`${mode}-ip`, ip, mode === "signup" ? 10 : 30, 900);
+  if (!perIp.ok) return { error: rateLimitMessage(perIp) };
 
   const supabase = await createServerSupabase();
   if (!supabase) return { error: "Sign-in needs Supabase to be configured." };
@@ -123,6 +138,13 @@ export async function requestPasswordResetAction(
   const email = validateEmail(formData.get("email"));
   if (!email) return { fieldErrors: { email: "Enter a valid email address." } };
 
+  const ip = await clientIp();
+  const perEmail = await rateLimit("reset-email", email, 3, 3600);
+  if (!perEmail.ok) return { error: rateLimitMessage(perEmail) };
+
+  const perIp = await rateLimit("reset-ip", ip, 10, 3600);
+  if (!perIp.ok) return { error: rateLimitMessage(perIp) };
+
   const supabase = await createServerSupabase();
   if (!supabase) return { error: "Password reset needs Supabase to be configured." };
 
@@ -158,6 +180,9 @@ export async function updatePasswordAction(
   if (!data.user) {
     return { error: "That reset link has expired. Ask for a new link." };
   }
+
+  const attempt = await rateLimit("password-change", data.user.id, 10, 3600);
+  if (!attempt.ok) return { error: rateLimitMessage(attempt) };
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {

@@ -1,7 +1,7 @@
 export const CATEGORIES = ["train", "bus", "movie", "event"] as const;
 
 export type Category = (typeof CATEGORIES)[number];
-export type ListingStatus = "active" | "sold";
+export type ListingStatus = "active" | "sold" | "hidden";
 export type ReportStatus = "open" | "resolved" | "dismissed";
 
 export interface SellerSummary {

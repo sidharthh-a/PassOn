@@ -225,13 +225,20 @@ export default async function DashboardPage({
                       {listing.title}
                     </Link>
                     <p className="text-xs text-muted">
-                      {listing.status === "sold" ? "Marked sold" : "Expired"} ·{" "}
+                      {listing.status === "sold"
+                        ? "Marked sold"
+                        : listing.status === "hidden"
+                          ? "Hidden by a moderator"
+                          : "Expired"}{" "}
+                      ·{" "}
                       {formatEventDate(listing.event_at)}
                     </p>
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <span className="tag">{listing.status === "sold" ? "Sold" : "Expired"}</span>
+                  <span className="tag">
+                    {listing.status === "sold" ? "Sold" : listing.status === "hidden" ? "Hidden" : "Expired"}
+                  </span>
                   <form action={deleteListingAction}>
                     <input type="hidden" name="id" value={listing.id} />
                     <ConfirmSubmitButton

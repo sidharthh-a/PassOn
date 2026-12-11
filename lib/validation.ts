@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { CATEGORIES, REPORT_REASONS, type Category } from "./types";
 
 /** Shared by the browser form and the server action — same rules both sides. */
@@ -112,58 +113,124 @@ export function isValidCategory(value: unknown): value is Category {
   return typeof value === "string" && (CATEGORIES as readonly string[]).includes(value);
 }
 
-export function validateListingInput(values: ListingFormValues): ValidationResult {
-  const errors: FieldErrors = {};
+export function isUuid(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
 
-  const title = cleanText(values.title);
-  if (title.length < 3) errors.title = "Give the listing a short title (at least 3 characters).";
-  else if (title.length > 120) errors.title = "Keep the title under 120 characters.";
+/* ------------------------------- schemas -------------------------------- */
 
-  const category = values.category;
-  if (!isValidCategory(category)) errors.category = "Pick a category.";
+const textField = (min: number, max: number, shortMessage: string, longMessage: string) =>
+  z.preprocess(
+    (value) => cleanText(value),
+    z.string().min(min, shortMessage).max(max, longMessage),
+  );
 
-  const route = cleanText(values.route);
-  if (route.length < 2) errors.route = "Add the route or venue (for example: KTR → Egmore).";
-  else if (route.length > 160) errors.route = "Keep the route or venue under 160 characters.";
-
-  const rawDate = typeof values.eventAt === "string" ? values.eventAt.trim() : "";
-  let eventAtIso = "";
-  if (!rawDate) {
-    errors.eventAt = "Pick the travel or show date and time.";
-  } else {
-    const parsed = parseIstDateTime(rawDate);
-    if (!parsed) {
-      errors.eventAt = "That date and time could not be read.";
-    } else if (parsed.getTime() < Date.now() - 5 * 60 * 1000) {
-      errors.eventAt = "The date and time has already passed.";
-    } else {
-      eventAtIso = parsed.toISOString();
-    }
+const priceField = z.string().superRefine((value, ctx) => {
+  const digits = value.replace(/[^\d]/g, "");
+  const price = digits === "" ? Number.NaN : Number(digits);
+  if (!Number.isFinite(price)) {
+    ctx.addIssue({ code: "custom", message: "Enter an asking price in rupees (0 is fine for a free pass)." });
+  } else if (price > MAX_PRICE) {
+    ctx.addIssue({ code: "custom", message: `Keep the price under ₹${MAX_PRICE.toLocaleString("en-IN")}.` });
   }
+});
 
-  const priceDigits = typeof values.price === "string" ? values.price.replace(/[^\d]/g, "") : "";
-  const price = priceDigits === "" ? NaN : Number(priceDigits);
-  if (!Number.isFinite(price)) errors.price = "Enter an asking price in rupees (0 is fine for a free pass).";
-  else if (price > MAX_PRICE) errors.price = `Keep the price under ₹${MAX_PRICE.toLocaleString("en-IN")}.`;
+const eventAtField = z.string().superRefine((value, ctx) => {
+  const raw = value.trim();
+  if (!raw) {
+    ctx.addIssue({ code: "custom", message: "Pick the travel or show date and time." });
+    return;
+  }
+  const parsed = parseIstDateTime(raw);
+  if (!parsed) {
+    ctx.addIssue({ code: "custom", message: "That date and time could not be read." });
+  } else if (parsed.getTime() < Date.now() - 5 * 60 * 1000) {
+    ctx.addIssue({ code: "custom", message: "The date and time has already passed." });
+  }
+});
 
-  const note = cleanText(values.note);
-  if (note.length > MAX_NOTE_LENGTH) errors.note = `Keep the note under ${MAX_NOTE_LENGTH} characters.`;
+const whatsappField = z.string().superRefine((value, ctx) => {
+  if (!normalizeWhatsapp(value)) {
+    ctx.addIssue({ code: "custom", message: "Enter a valid 10-digit Indian mobile number." });
+  }
+});
 
-  const whatsapp = normalizeWhatsapp(typeof values.whatsapp === "string" ? values.whatsapp : "");
-  if (!whatsapp) errors.whatsapp = "Enter a valid 10-digit Indian mobile number.";
+const listingSchema = z.object({
+  title: textField(
+    3,
+    120,
+    "Give the listing a short title (at least 3 characters).",
+    "Keep the title under 120 characters.",
+  ),
+  category: z.string().refine(isValidCategory, "Pick a category."),
+  route: textField(
+    2,
+    160,
+    "Add the route or venue (for example: KTR → Egmore).",
+    "Keep the route or venue under 160 characters.",
+  ),
+  eventAt: eventAtField,
+  price: priceField,
+  note: z.preprocess((value) => cleanText(value), z.string().max(MAX_NOTE_LENGTH, `Keep the note under ${MAX_NOTE_LENGTH} characters.`)),
+  whatsapp: whatsappField,
+});
 
-  if (Object.keys(errors).length > 0) return { ok: false, errors };
+const reportSchema = z.object({
+  reason: z.preprocess(
+    (value) => cleanText(value),
+    z.string().refine((value) => (REPORT_REASONS as readonly string[]).includes(value), "Choose one of the reasons."),
+  ),
+  details: z.preprocess(
+    (value) => cleanText(value),
+    z.string().max(500, "Keep the details under 500 characters."),
+  ),
+});
+
+const emailSchema = z.preprocess(
+  (value) => cleanText(value).toLowerCase(),
+  z
+    .string()
+    .max(254, "Enter a valid email address.")
+    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, "Enter a valid email address."),
+);
+
+const displayNameSchema = z.preprocess(
+  (value) => cleanText(value),
+  z
+    .string()
+    .min(2, "Use at least 2 characters.")
+    .max(40, "Keep it under 40 characters."),
+);
+
+function toFieldErrors(error: z.ZodError): FieldErrors {
+  const errors: FieldErrors = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "form");
+    if (!errors[key]) errors[key] = issue.message;
+  }
+  return errors;
+}
+
+/* ------------------------------ validators ------------------------------ */
+
+export function validateListingInput(values: ListingFormValues): ValidationResult {
+  const parsed = listingSchema.safeParse(values);
+  if (!parsed.success) return { ok: false, errors: toFieldErrors(parsed.error) };
+
+  const data = parsed.data;
+  const eventAt = parseIstDateTime(data.eventAt);
+  const price = Number(data.price.replace(/[^\d]/g, ""));
 
   return {
     ok: true,
     data: {
-      title,
-      category: category as Category,
-      route,
-      event_at: eventAtIso,
+      title: data.title,
+      category: data.category as Category,
+      route: data.route,
+      event_at: (eventAt as Date).toISOString(),
       price: Math.round(price),
-      note: note.length > 0 ? note : null,
-      whatsapp: whatsapp as string,
+      note: data.note.length > 0 ? data.note : null,
+      whatsapp: normalizeWhatsapp(data.whatsapp) as string,
     },
   };
 }
@@ -173,19 +240,24 @@ export function validateReport(values: { reason: string; details: string }): {
   errors: FieldErrors;
   data?: { reason: string; details: string | null };
 } {
-  const errors: FieldErrors = {};
-  const reason = cleanText(values.reason);
-  if (!(REPORT_REASONS as readonly string[]).includes(reason)) {
-    errors.reason = "Choose one of the reasons.";
-  }
-  const details = cleanText(values.details);
-  if (details.length > 500) errors.details = "Keep the details under 500 characters.";
-  if (Object.keys(errors).length > 0) return { ok: false, errors };
-  return { ok: true, errors, data: { reason, details: details || null } };
+  const parsed = reportSchema.safeParse(values);
+  if (!parsed.success) return { ok: false, errors: toFieldErrors(parsed.error) };
+
+  return {
+    ok: true,
+    errors: {},
+    data: { reason: parsed.data.reason, details: parsed.data.details || null },
+  };
 }
 
 export function validateEmail(raw: unknown): string | null {
-  const email = cleanText(raw).toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return null;
-  return email;
+  const parsed = emailSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
+/** Returns the cleaned name, or the message to show under the field. */
+export function validateDisplayName(raw: unknown): { name: string; error?: string } {
+  const parsed = displayNameSchema.safeParse(raw);
+  if (!parsed.success) return { name: "", error: toFieldErrors(parsed.error).form ?? parsed.error.issues[0]?.message };
+  return { name: parsed.data };
 }
