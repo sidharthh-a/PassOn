@@ -27,8 +27,13 @@ const STEPS = [
   },
 ];
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
   const { listings, configured } = await getFeed({ limit: 6 });
+  const { deleted } = await searchParams;
   const liveCount = listings.length;
 
   return (
@@ -100,6 +105,11 @@ export default async function HomePage() {
       </section>
 
       <div className="shell space-y-16 pt-12">
+        {deleted && (
+          <p className="notice-success" role="status">
+            Your account and all your listings are deleted. You can make a new account any time.
+          </p>
+        )}
         {!configured && <SetupNotice />}
 
         {/* ------------------------------------------------------------- categories */}

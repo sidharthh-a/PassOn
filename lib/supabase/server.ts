@@ -13,6 +13,15 @@ export async function createServerSupabase(): Promise<SupabaseClient | null> {
   const cookieStore = await cookies();
 
   return createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    // Sessions are read only by the server, so the cookie is HttpOnly. Secure
+    // and SameSite=lax stop it travelling over plain HTTP or from another site.
+    cookieOptions: {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 60 * 60 * 24 * 30,
+    },
     cookies: {
       getAll() {
         return cookieStore.getAll();

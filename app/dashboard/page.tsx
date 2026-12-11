@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
 import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
+import { DeleteAccount } from "@/components/delete-account";
 import { EmptyState } from "@/components/empty-state";
 import {
   CheckCircleIcon,
@@ -255,6 +256,8 @@ export default async function DashboardPage({
           </ul>
         </section>
       )}
+
+      <DeleteAccount />
 
       <p className="text-center text-xs text-muted">
         Need a pass instead?{" "}

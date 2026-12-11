@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description: "What PassOn KTR collects, what it never shows publicly, and how to get your data removed.",
 };
 
-const UPDATED = "8 December 2026";
+const UPDATED = "11 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -46,7 +46,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Technical data:</strong> our hosting provider keeps standard server logs (IP address,
-            browser, pages requested) for security and debugging.
+            browser, pages requested) for security and debugging. To slow down abuse we keep short-lived
+            counters (for sign-in, password reset and contact-seller attempts). The address or account is
+            stored only as a one-way hash.
           </li>
         </ul>
       </section>
@@ -69,7 +71,7 @@ export default function PrivacyPage() {
         <ul>
           <li>To show listings and let buyers contact sellers.</li>
           <li>To keep the board safe: rate limiting, moderation, and handling reports.</li>
-          <li>To send sign-in codes. We do not send marketing email.</li>
+          <li>To send a password-reset email when you ask for one. We do not send marketing email.</li>
         </ul>
         <p>We do not sell your data, and we do not run advertising trackers.</p>
       </section>
@@ -87,7 +89,10 @@ export default function PrivacyPage() {
         <p>
           Listings stay in the database after they expire so sellers can see their own history, but they are
           hidden from public browsing once the travel or show time passes. Reports are kept while they are
-          open and for a short period afterwards. Account records stay until you ask us to delete them.
+          open and for a short period afterwards. Account records stay until you delete your account.
+        </p>
+        <p>
+          Rate-limit counters expire within an hour, and are cleared within a day at most.
         </p>
       </section>
 
@@ -97,11 +102,18 @@ export default function PrivacyPage() {
           <li>Edit or delete any of your listings from your dashboard.</li>
           <li>Change your display name at any time.</li>
           <li>
-            Ask us to delete your account and data by emailing{" "}
+            Delete your account and all your data yourself, from the bottom of your{" "}
+            <a href="/dashboard" className="link">
+              dashboard
+            </a>
+            . This removes your login, profile, listings and reports at once.
+          </li>
+          <li>
+            Or email{" "}
             <a href="mailto:hello@passonktr.in" className="link">
               hello@passonktr.in
-            </a>
-            .
+            </a>{" "}
+            and we will do it for you.
           </li>
         </ul>
       </section>
@@ -109,8 +121,10 @@ export default function PrivacyPage() {
       <section>
         <h2>7. Cookies and storage</h2>
         <p>
-          We use a small number of cookies for authentication and to remember whether you prefer light or dark
-          mode. That is it — no advertising cookies, no cross-site trackers.
+          We set one session cookie when you sign in. It keeps you signed in for up to 30 days, is marked
+          HttpOnly (page scripts cannot read it) and Secure (it only travels over HTTPS). Your light or dark
+          choice is kept in your browser's local storage, not in a cookie. That is it — no advertising
+          cookies, no cross-site trackers, no analytics that follow you around.
         </p>
       </section>
 
