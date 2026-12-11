@@ -67,12 +67,27 @@ export default async function HomePage({
               </Link>
             </div>
 
-            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
-              <span className="size-1.5 rounded-full bg-ink" aria-hidden />
-              {configured
-                ? `${liveCount} pass${liveCount === 1 ? "" : "es"} live right now`
-                : "Runs locally in a minute — see the README to connect Supabase"}
-            </p>
+            {configured && liveCount > 0 && (
+              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
+                <span className="size-1.5 rounded-full bg-ink" aria-hidden />
+                {liveCount} pass{liveCount === 1 ? "" : "es"} live right now
+              </p>
+            )}
+            {configured && liveCount === 0 && (
+              <Link
+                href="/dashboard/new"
+                className="mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-ink transition hover:border-ink/30"
+              >
+                <PlusIcon className="size-3.5" aria-hidden />
+                No passes live yet — post the first one
+              </Link>
+            )}
+            {!configured && (
+              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
+                <span className="size-1.5 rounded-full bg-ink" aria-hidden />
+                Runs locally in a minute — see the README to connect Supabase
+              </p>
+            )}
           </div>
 
           {/* Sample pass card */}
@@ -154,10 +169,12 @@ export default async function HomePage({
               </h2>
               <p className="mt-1 text-sm text-muted">Boosted passes first, then whatever is closest.</p>
             </div>
-            <Link href="/browse" className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink">
-              See all
-              <ArrowRightIcon className="size-3.5" aria-hidden />
-            </Link>
+            {listings.length > 0 && (
+              <Link href="/browse" className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink">
+                See all
+                <ArrowRightIcon className="size-3.5" aria-hidden />
+              </Link>
+            )}
           </div>
 
           <div className="mt-5">
