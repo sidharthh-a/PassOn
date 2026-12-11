@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
-import { passwordAuthAction, signInWithGoogleAction, type PasswordAuthState } from "@/lib/actions/auth";
+import { signInWithGoogleAction } from "@/lib/actions/auth";
+import type { PasswordAuthState } from "@/lib/auth/password";
 import { GoogleIcon } from "./icons";
 
 const initialState: PasswordAuthState = {};
 type Mode = "signin" | "signup";
 
-function PasswordSubmit({ mode }: { mode: Mode }) {
-  const { pending } = useFormStatus();
+function PasswordSubmit({ mode, pending }: { mode: Mode; pending: boolean }) {
   const label = mode === "signup" ? "Create my account" : "Sign in";
   const pendingLabel = mode === "signup" ? "Creating…" : "Signing in…";
   return (
@@ -20,31 +21,47 @@ function PasswordSubmit({ mode }: { mode: Mode }) {
   );
 }
 
-function GoogleSubmit() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-secondary min-h-12 w-full" disabled={pending} aria-busy={pending}>
-      {pending ? (
-        "Opening Google…"
-      ) : (
-        <>
-          <GoogleIcon className="size-5" />
-          Continue with Google
-        </>
-      )}
-    </button>
-  );
-}
-
-/** Email + password, with Google as the second option. */
+/**
+ * Email + password, with Google as the second option. The password pair posts
+ * to a route handler so a blocked attempt returns 429 with Retry-After on the
+ * reply itself; the message stays inline.
+ */
 export function LoginForm({ next, error }: { next: string; error?: string }) {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("signin");
-  const [state, action] = useActionState(passwordAuthAction, initialState);
+  const [state, setState] = useState<PasswordAuthState>(initialState);
+  const [pending, setPending] = useState(false);
 
   const tabClass = (value: Mode) =>
     `flex-1 rounded-full px-3 py-2 text-sm transition ${
       mode === value ? "bg-solid font-medium text-solid-ink" : "text-muted hover:text-ink"
     }`;
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const body = new FormData(form);
+    setPending(true);
+    setState(initialState);
+    try {
+      const response = await fetch("/api/auth/password", {
+        method: "POST",
+        body,
+        headers: { Accept: "application/json" },
+      });
+      const data = (await response.json()) as PasswordAuthState & { redirectTo?: string };
+      if (response.ok && data.redirectTo) {
+        router.replace(data.redirectTo);
+        router.refresh();
+        return;
+      }
+      setState(data);
+    } catch {
+      setState({ error: "We could not reach the site. Check your connection and try again." });
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -54,7 +71,10 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
           role="tab"
           aria-selected={mode === "signin"}
           className={tabClass("signin")}
-          onClick={() => setMode("signin")}
+          onClick={() => {
+            setMode("signin");
+            setState(initialState);
+          }}
         >
           Sign in
         </button>
@@ -63,13 +83,16 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
           role="tab"
           aria-selected={mode === "signup"}
           className={tabClass("signup")}
-          onClick={() => setMode("signup")}
+          onClick={() => {
+            setMode("signup");
+            setState(initialState);
+          }}
         >
           Create account
         </button>
       </div>
 
-      <form action={action} className="space-y-4" key={mode}>
+      <form onSubmit={submit} className="space-y-4" key={mode}>
         <input type="hidden" name="mode" value={mode} />
         <input type="hidden" name="next" value={next} />
 
@@ -137,7 +160,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
           </p>
         )}
 
-        <PasswordSubmit mode={mode} />
+        <PasswordSubmit mode={mode} pending={pending} />
       </form>
 
       <div className="flex items-center gap-3">
@@ -157,5 +180,21 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
         </p>
       )}
     </div>
+  );
+}
+
+function GoogleSubmit() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className="btn-secondary min-h-12 w-full" disabled={pending} aria-busy={pending}>
+      {pending ? (
+        "Opening Google…"
+      ) : (
+        <>
+          <GoogleIcon className="size-5" />
+          Continue with Google
+        </>
+      )}
+    </button>
   );
 }

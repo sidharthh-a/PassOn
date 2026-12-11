@@ -1,23 +1,33 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
-import { requestPasswordResetAction, type ResetRequestState } from "@/lib/actions/auth";
+import { useState, type FormEvent } from "react";
+import type { ResetRequestState } from "@/lib/auth/password";
 
 const initialState: ResetRequestState = {};
 
-function Submit() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-primary min-h-12 w-full" disabled={pending} aria-busy={pending}>
-      {pending ? "Sending…" : "Send reset link"}
-    </button>
-  );
-}
-
 /** Asks Supabase to email a recovery link. */
 export function ForgotPasswordForm() {
-  const [state, action] = useActionState(requestPasswordResetAction, initialState);
+  const [state, setState] = useState<ResetRequestState>(initialState);
+  const [pending, setPending] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const body = new FormData(event.currentTarget);
+    setPending(true);
+    setState(initialState);
+    try {
+      const response = await fetch("/api/auth/reset", {
+        method: "POST",
+        body,
+        headers: { Accept: "application/json" },
+      });
+      setState((await response.json()) as ResetRequestState);
+    } catch {
+      setState({ error: "We could not reach the site. Check your connection and try again." });
+    } finally {
+      setPending(false);
+    }
+  }
 
   if (state.sentTo) {
     return (
@@ -34,7 +44,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={submit} className="space-y-4">
       <div>
         <label htmlFor="email" className="label">
           Email address
@@ -63,7 +73,9 @@ export function ForgotPasswordForm() {
         </p>
       )}
 
-      <Submit />
+      <button type="submit" className="btn-primary min-h-12 w-full" disabled={pending} aria-busy={pending}>
+        {pending ? "Sending…" : "Send reset link"}
+      </button>
     </form>
   );
 }

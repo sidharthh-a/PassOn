@@ -9,9 +9,6 @@ export const NEXT_COOKIE = "passon_next";
 /** Long enough to finish a Google sign-in, short enough to not linger. */
 export const NEXT_COOKIE_MAX_AGE = 600;
 
-/** Set by a rate-limited action; the proxy turns it into a Retry-After header. */
-export const RETRY_AFTER_COOKIE = "passon_retry_after";
-
 /**
  * Only pages the site itself owns are accepted. A prefix list beats a "starts
  * with a slash" rule because it also rejects encoded and protocol-relative

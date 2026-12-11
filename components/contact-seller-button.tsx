@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { getSellerContactAction } from "@/lib/actions/contact";
 import { WhatsAppIcon } from "./icons";
 
 /**
- * The number is fetched on demand by a server action, so it never appears in
- * the page HTML and is only released to signed-in users.
+ * The number is fetched on demand by a route handler, so it never appears in the
+ * page HTML and is only released to signed-in users. A blocked attempt answers
+ * 429 with Retry-After on the reply itself.
  */
 export function ContactSellerButton({
   listingId,
@@ -43,11 +43,20 @@ export function ContactSellerButton({
         onClick={() => {
           setError(null);
           startTransition(async () => {
-            const result = await getSellerContactAction(listingId);
-            if (result.ok) {
-              window.open(result.url, "_blank", "noopener,noreferrer");
-            } else {
-              setError(result.error);
+            try {
+              const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({ listingId }),
+              });
+              const result = (await response.json()) as { url?: string; error?: string };
+              if (response.ok && result.url) {
+                window.open(result.url, "_blank", "noopener,noreferrer");
+              } else {
+                setError(result.error ?? "This listing is no longer available.");
+              }
+            } catch {
+              setError("We could not reach the site. Check your connection and try again.");
             }
           });
         }}

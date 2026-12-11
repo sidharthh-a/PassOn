@@ -1,26 +1,44 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
-import { updatePasswordAction, type PasswordAuthState } from "@/lib/actions/auth";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import type { PasswordAuthState } from "@/lib/auth/password";
 
 const initialState: PasswordAuthState = {};
 
-function Submit() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-primary min-h-12 w-full" disabled={pending} aria-busy={pending}>
-      {pending ? "Saving…" : "Save new password"}
-    </button>
-  );
-}
-
 /** Sets a password for the account in the recovery session. */
 export function ResetPasswordForm() {
-  const [state, action] = useActionState(updatePasswordAction, initialState);
+  const router = useRouter();
+  const [state, setState] = useState<PasswordAuthState>(initialState);
+  const [pending, setPending] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const body = new FormData(event.currentTarget);
+    setPending(true);
+    setState(initialState);
+    try {
+      const response = await fetch("/api/auth/update-password", {
+        method: "POST",
+        body,
+        headers: { Accept: "application/json" },
+      });
+      const data = (await response.json()) as PasswordAuthState & { redirectTo?: string };
+      if (response.ok && data.redirectTo) {
+        router.replace(data.redirectTo);
+        router.refresh();
+        return;
+      }
+      setState(data);
+    } catch {
+      setState({ error: "We could not reach the site. Check your connection and try again." });
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={submit} className="space-y-4">
       <div>
         <label htmlFor="password" className="label">
           New password
@@ -79,7 +97,9 @@ export function ResetPasswordForm() {
         </p>
       )}
 
-      <Submit />
+      <button type="submit" className="btn-primary min-h-12 w-full" disabled={pending} aria-busy={pending}>
+        {pending ? "Saving…" : "Save new password"}
+      </button>
     </form>
   );
 }
