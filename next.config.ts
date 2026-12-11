@@ -3,8 +3,10 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV !== "production";
 
 /**
- * Content-Security-Policy, shipped in Report-Only mode first so a missing
- * source can never break the live site. The other headers stay enforced.
+ * Content-Security-Policy. It ran in report-only mode on the hardening preview
+ * first, every page was checked with the console open, and the only report was
+ * Vercel's own preview toolbar frame (vercel.live). It is now enforced, with
+ * that frame allowed so previews keep their toolbar.
  *
  * Why not a nonce: Next.js only adds a nonce when the policy header is built
  * per request in middleware, which forces every route (including static pages
@@ -30,7 +32,7 @@ const contentSecurityPolicy = [
     .filter(Boolean)
     .join(" "),
   "media-src 'self'",
-  "frame-src 'self' https://accounts.google.com",
+  "frame-src 'self' https://accounts.google.com https://vercel.live",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -41,7 +43,7 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const securityHeaders = [
-  { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
