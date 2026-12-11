@@ -35,8 +35,8 @@ $$;
 -- Needed by RLS policies, so anon must be able to call it.
 grant execute on function public.is_admin() to anon, authenticated;
 
--- Pre-sign-in rate limiting runs with the anon key, so this one stays open.
--- It can only add to a counter; it cannot read, reset or list keys.
+-- Pre-sign-in rate limiting runs with the anon key, so these stay open.
+-- They can only add to a counter; they cannot read, reset or list keys.
 grant execute on function public.consume_rate_limit(text, integer, integer) to anon, authenticated;
 
 -- Signed-in only.
@@ -52,11 +52,59 @@ grant execute on function public.admin_resolve_report(uuid, text) to authenticat
 grant execute on function public.admin_set_listing_status(uuid, text) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 2. Rate limit RPC: exact remaining count and Retry-After
+-- 2a. Original counter RPC, unchanged. The live production build still reads
+--     this integer reply, so it must keep working until main is redeployed.
 -- ---------------------------------------------------------------------------
 drop function if exists public.consume_rate_limit(text, integer, integer);
 
 create function public.consume_rate_limit(
+  p_key text,
+  p_limit integer,
+  p_window_seconds integer
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  current_count integer;
+begin
+  if p_key is null or char_length(p_key) < 3 or char_length(p_key) > 200 then
+    raise exception 'Invalid rate limit key' using errcode = '22023';
+  end if;
+  if p_limit < 1 or p_window_seconds < 1 then
+    raise exception 'Invalid rate limit rule' using errcode = '22023';
+  end if;
+
+  insert into public.rate_limits as rl (key, count, expires_at)
+  values (p_key, 1, now() + make_interval(secs => p_window_seconds))
+  on conflict (key) do update
+    set count = case when rl.expires_at <= now() then 1 else rl.count + 1 end,
+        expires_at = case
+          when rl.expires_at <= now() then now() + make_interval(secs => p_window_seconds)
+          else rl.expires_at
+        end
+  returning rl.count into current_count;
+
+  if random() < 0.02 then
+    delete from public.rate_limits where expires_at < now() - interval '1 day';
+  end if;
+
+  return p_limit - current_count;
+end;
+$$;
+
+revoke all on function public.consume_rate_limit(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.consume_rate_limit(text, integer, integer) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 2b. Rate limit RPC with an exact Retry-After.
+--    consume_rate_limit() keeps its original integer reply because the live
+--    production build still reads it. The site uses consume_rate_limit_v2(),
+--    which adds the exact seconds left in the window.
+-- ---------------------------------------------------------------------------
+create or replace function public.consume_rate_limit_v2(
   p_key text,
   p_limit integer,
   p_window_seconds integer
@@ -99,8 +147,8 @@ begin
 end;
 $$;
 
-revoke all on function public.consume_rate_limit(text, integer, integer) from public, anon, authenticated;
-grant execute on function public.consume_rate_limit(text, integer, integer) to anon, authenticated;
+revoke all on function public.consume_rate_limit_v2(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.consume_rate_limit_v2(text, integer, integer) to anon, authenticated;
 
 -- A successful sign-in clears the per-address bucket, so noise from an
 -- attacker cannot keep the real owner locked out for the whole window.

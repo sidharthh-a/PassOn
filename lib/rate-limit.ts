@@ -70,7 +70,7 @@ const supabaseStore: CounterStore = {
     const supabase = await createServerSupabase();
     if (!supabase) throw new Error("Supabase is not configured");
 
-    const { data, error } = await supabase.rpc("consume_rate_limit", {
+    const { data, error } = await supabase.rpc("consume_rate_limit_v2", {
       p_key: key,
       p_limit: limit,
       p_window_seconds: windowSeconds,
