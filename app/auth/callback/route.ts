@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 import { NEXT_COOKIE, safeNextPath } from "@/lib/auth/next";
+import { sessionCookieOptions } from "@/lib/supabase/cookies";
 
 /**
  * OAuth 2.0 landing point. Google sends the visitor back here and Supabase adds
@@ -45,7 +46,9 @@ export async function GET(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, sessionCookieOptions(options)),
+        );
       },
     },
   });

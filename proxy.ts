@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 import { RETRY_AFTER_COOKIE } from "@/lib/auth/next";
+import { SESSION_MAX_AGE_SECONDS, sessionCookieOptions } from "@/lib/supabase/cookies";
 
 /**
  * Copies the wait set by a rate-limited action into a real Retry-After header,
@@ -33,7 +34,7 @@ export async function proxy(request: NextRequest) {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
-      maxAge: 60 * 60 * 24 * 30,
+      maxAge: SESSION_MAX_AGE_SECONDS,
     },
     cookies: {
       getAll() {
@@ -42,7 +43,9 @@ export async function proxy(request: NextRequest) {
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, sessionCookieOptions(options)),
+        );
       },
     },
   });
