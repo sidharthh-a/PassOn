@@ -116,7 +116,8 @@ end;
 $$;
 
 revoke all on function public.clear_rate_limit(text) from public, anon, authenticated;
-grant execute on function public.clear_rate_limit(text) to anon, authenticated;
+-- Only a signed-in session may forget a bucket; anon could otherwise wipe it.
+grant execute on function public.clear_rate_limit(text) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 3. Delete my account
