@@ -26,8 +26,10 @@ export function flowResponse(result: FlowResult): NextResponse {
     return rateLimitResponse(error, result.retryAfterSeconds);
   }
 
-  return NextResponse.json(result, {
-    status: 200,
-    headers: { "Cache-Control": "no-store" },
-  });
+  // Flat state plus an optional destination, so the form can drop it straight
+  // into its state object.
+  return NextResponse.json(
+    { ...result.state, redirectTo: result.redirectTo },
+    { status: 200, headers: { "Cache-Control": "no-store" } },
+  );
 }
