@@ -7,12 +7,11 @@ import { SESSION_MAX_AGE_SECONDS, authCookieOptions } from "@/lib/supabase/cooki
  * Refreshes the Supabase auth cookie on navigation so sessions do not
  * silently expire. No-ops when the project is not configured yet.
  *
- * Note: Next 16.5.1 does not register this file. It builds with an empty
- * middleware manifest, so this code does not run on the live site yet. The
- * cookie lifetimes are therefore enforced where the cookies are written, in
- * lib/supabase/server.ts and app/auth/callback/route.ts, which do run.
+ * Next.js registers this file as the Node.js proxy. Its matcher entries must
+ * not end in `$`: Next.js escapes the whole source into its own anchored
+ * regexp, so a trailing `$` becomes a literal dollar sign and no path matches.
  */
-export async function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured()) {
     return NextResponse.next({ request });
   }
@@ -52,6 +51,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)$",
+    // No trailing `$` here — see the note above the function.
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
