@@ -1,16 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
-import {
-  SESSION_MAX_AGE_SECONDS,
-  VERIFIER_MAX_AGE_SECONDS,
-  authCookieOptions,
-  isVerifierCookie,
-} from "@/lib/supabase/cookies";
+import { SESSION_MAX_AGE_SECONDS, authCookieOptions } from "@/lib/supabase/cookies";
 
 /**
  * Refreshes the Supabase auth cookie on navigation so sessions do not
  * silently expire. No-ops when the project is not configured yet.
+ *
+ * Note: Next 16.5.1 does not register this file. It builds with an empty
+ * middleware manifest, so this code does not run on the live site yet. The
+ * cookie lifetimes are therefore enforced where the cookies are written, in
+ * lib/supabase/server.ts and app/auth/callback/route.ts, which do run.
  */
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured()) {
@@ -18,8 +18,6 @@ export async function proxy(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
-  // Cookies the library writes on this pass already carry a clamped lifetime.
-  const fresh = new Set<string>();
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookieOptions: {
@@ -36,10 +34,9 @@ export async function proxy(request: NextRequest) {
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => {
-          fresh.add(name);
-          response.cookies.set(name, value, authCookieOptions(name, options));
-        });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, authCookieOptions(name, options)),
+        );
       },
     },
   });
@@ -49,22 +46,6 @@ export async function proxy(request: NextRequest) {
   } catch {
     // Ignore network hiccups — the page-level auth checks still apply.
   }
-
-  // A code verifier written before this rule existed keeps its 400-day expiry
-  // until something rewrites it. Rewrite the value with the short lifetime so
-  // old cookies die too. The value stays, so a sign-in in flight still works.
-  request.cookies
-    .getAll()
-    .filter((cookie) => isVerifierCookie(cookie.name) && !fresh.has(cookie.name))
-    .forEach((cookie) => {
-      response.cookies.set(cookie.name, cookie.value, {
-        path: "/",
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        maxAge: VERIFIER_MAX_AGE_SECONDS,
-      });
-    });
 
   return response;
 }
