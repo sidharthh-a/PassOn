@@ -77,9 +77,9 @@ export default function AboutPage() {
           pixels, no pop-ups.
         </p>
         <p>
-          Want the slot? Write to{" "}
-          <a href="mailto:hello@passonktr.in" className="link">
-            hello@passonktr.in
+          Want the slot?{" "}
+          <a href="mailto:sidharth.a3721@gmail.com" className="link">
+            Email us
           </a>{" "}
           with your business name and what students would get.
         </p>
@@ -88,9 +88,9 @@ export default function AboutPage() {
       <section className="space-y-3">
         <h2>Get in touch</h2>
         <p>
-          Feedback, a bug, or a listing that should not be up? Email{" "}
-          <a href="mailto:hello@passonktr.in" className="link">
-            hello@passonktr.in
+          Feedback, a bug, or a listing that should not be up?{" "}
+          <a href="mailto:sidharth.a3721@gmail.com" className="link">
+            Email us
           </a>
           . For anything urgent, use the report button on the listing — it reaches the moderation queue
           faster.

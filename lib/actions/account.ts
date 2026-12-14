@@ -25,7 +25,7 @@ export async function deleteAccountAction(_prev: AccountState, formData: FormDat
   if (error) {
     console.error("delete_my_account failed", error.message);
     return {
-      error: "We could not delete your account. Email hello@passonktr.in and we will finish it for you.",
+      error: "We could not delete your account. Use the contact link on the About page and we will finish it for you.",
     };
   }
 

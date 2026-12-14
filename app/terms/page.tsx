@@ -127,8 +127,8 @@ export default function TermsPage() {
         </p>
         <p>
           Questions about these terms:{" "}
-          <a href="mailto:hello@passonktr.in" className="link">
-            hello@passonktr.in
+          <a href="mailto:sidharth.a3721@gmail.com" className="link">
+            email us
           </a>
           .
         </p>

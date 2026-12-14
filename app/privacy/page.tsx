@@ -109,9 +109,9 @@ export default function PrivacyPage() {
             . This removes your login, profile, listings and reports at once.
           </li>
           <li>
-            Or email{" "}
-            <a href="mailto:hello@passonktr.in" className="link">
-              hello@passonktr.in
+            Or{" "}
+            <a href="mailto:sidharth.a3721@gmail.com" className="link">
+              email us
             </a>{" "}
             and we will do it for you.
           </li>
@@ -140,8 +140,8 @@ export default function PrivacyPage() {
         <h2>9. Contact</h2>
         <p>
           Privacy questions or a data request:{" "}
-          <a href="mailto:hello@passonktr.in" className="link">
-            hello@passonktr.in
+          <a href="mailto:sidharth.a3721@gmail.com" className="link">
+            email us
           </a>
           .
         </p>
