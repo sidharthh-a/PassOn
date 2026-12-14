@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
-import { SESSION_MAX_AGE_SECONDS, sessionCookieOptions } from "./cookies";
+import { SESSION_MAX_AGE_SECONDS, authCookieOptions } from "./cookies";
 
 /**
  * Server-side Supabase client (Server Components, Server Actions, Route Handlers).
@@ -17,7 +17,7 @@ export async function createServerSupabase(): Promise<SupabaseClient | null> {
     // Sessions are read only by the server, so the cookie is HttpOnly. Secure
     // and SameSite=lax stop it travelling over plain HTTP or from another site.
     // maxAge here is a fallback; the library replaces it on write, so setAll
-    // clamps the real lifetime to SESSION_MAX_AGE_SECONDS.
+    // clamps the real lifetime with authCookieOptions().
     cookieOptions: {
       path: "/",
       httpOnly: true,
@@ -32,7 +32,7 @@ export async function createServerSupabase(): Promise<SupabaseClient | null> {
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, sessionCookieOptions(options));
+            cookieStore.set(name, value, authCookieOptions(name, options));
           });
         } catch {
           // Called from a Server Component: the proxy refreshes the session for us.
