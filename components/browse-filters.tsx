@@ -62,24 +62,27 @@ export function BrowseFilters({
         }}
         className="flex gap-2"
       >
-        <label htmlFor="feed-search" className="sr-only">
-          Search passes
-        </label>
-        <div className="relative flex-1">
-          <SearchIcon
-            className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted"
-            aria-hidden
-          />
-          <input
-            id="feed-search"
-            name="q"
-            type="search"
-            value={term}
-            onChange={(event) => setTerm(event.target.value)}
-            placeholder="Search route, venue or show"
-            className="input pl-11"
-            autoComplete="off"
-          />
+        <div className="min-w-0 flex-1">
+          <label htmlFor="feed-search" className="label text-xs text-muted">
+            Search
+          </label>
+          <div className="relative">
+            <SearchIcon
+              className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted"
+              aria-hidden
+            />
+            <input
+              id="feed-search"
+              name="q"
+              type="search"
+              value={term}
+              onChange={(event) => setTerm(event.target.value)}
+              placeholder="Search by city, route or event"
+              className="input pl-11"
+              autoComplete="off"
+              enterKeyHint="search"
+            />
+          </div>
         </div>
         <button type="submit" className="btn-primary min-h-12 shrink-0 px-5">
           Search
@@ -202,7 +205,7 @@ export function BrowseFilters({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <label htmlFor="feed-sort" className="sr-only">
+          <label htmlFor="feed-sort" className="text-xs text-muted">
             Sort
           </label>
           <div className="relative">

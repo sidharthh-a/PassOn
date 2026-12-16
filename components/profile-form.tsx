@@ -33,7 +33,7 @@ export function ProfileNameForm({ currentName }: { currentName: string }) {
       }}
       className="mt-3 space-y-2"
     >
-      <label htmlFor="displayName" className="sr-only">
+      <label htmlFor="displayName" className="label">
         Display name
       </label>
       <div className="flex gap-2">
@@ -45,7 +45,7 @@ export function ProfileNameForm({ currentName }: { currentName: string }) {
           minLength={2}
           maxLength={40}
           defaultValue={currentName}
-          placeholder="How buyers see you"
+          placeholder="The name buyers see"
           className="input"
           aria-invalid={Boolean(state.fieldErrors?.displayName || state.error)}
           aria-describedby="displayName-status"

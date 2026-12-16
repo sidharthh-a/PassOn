@@ -79,7 +79,7 @@ export function ResetPasswordForm() {
           required
           minLength={8}
           maxLength={72}
-          placeholder="Same password"
+          placeholder="Repeat your password"
           aria-invalid={Boolean(state.fieldErrors?.confirm)}
           aria-describedby={state.fieldErrors?.confirm ? "confirm-error" : undefined}
           className="input"

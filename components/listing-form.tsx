@@ -125,7 +125,7 @@ export function ListingForm({
           required
           maxLength={120}
           defaultValue={listing?.title ?? ""}
-          placeholder="Two sleeper seats, KTR to Egmore"
+          placeholder="Sleeper seat, Ernakulam to Chennai"
           aria-invalid={Boolean(errors.title)}
           aria-describedby={errors.title ? "title-error" : undefined}
           className="input"
@@ -270,21 +270,30 @@ export function ListingForm({
 
       <div>
         <label htmlFor="price" className="label">
-          Asking price (₹)
+          Asking price
         </label>
-        <input
-          id="price"
-          name="price"
-          type="text"
-          inputMode="numeric"
-          required
-          maxLength={7}
-          defaultValue={listing ? String(listing.price) : ""}
-          placeholder="350"
-          aria-invalid={Boolean(errors.price)}
-          aria-describedby={errors.price ? "price-error" : "price-hint"}
-          className="input"
-        />
+        <div className="relative">
+          <span
+            className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-base text-muted"
+            aria-hidden
+          >
+            ₹
+          </span>
+          <input
+            id="price"
+            name="price"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            required
+            maxLength={7}
+            defaultValue={listing ? String(listing.price) : ""}
+            placeholder="500"
+            aria-invalid={Boolean(errors.price)}
+            aria-describedby={errors.price ? "price-error" : "price-hint"}
+            className="input pl-9"
+          />
+        </div>
         <p id="price-hint" className="hint">
           Enter 0 if you are passing it on for free.
         </p>
@@ -301,7 +310,7 @@ export function ListingForm({
           rows={3}
           maxLength={500}
           defaultValue={listing?.note ?? ""}
-          placeholder="Seat numbers, PNR status, why you are passing it on…"
+          placeholder="Seat number, coach, boarding point or anything the buyer should know"
           aria-invalid={Boolean(errors.note)}
           aria-describedby={errors.note ? "note-error" : "note-hint"}
           className="input input-area"
@@ -316,20 +325,28 @@ export function ListingForm({
         <label htmlFor="whatsapp" className="label">
           Your WhatsApp number
         </label>
-        <input
-          id="whatsapp"
-          name="whatsapp"
-          type="tel"
-          inputMode="tel"
-          required
-          maxLength={16}
-          defaultValue={listing?.whatsapp ?? ""}
-          placeholder="98765 43210"
-          autoComplete="tel-national"
-          aria-invalid={Boolean(errors.whatsapp)}
-          aria-describedby={errors.whatsapp ? "whatsapp-error" : "whatsapp-hint"}
-          className="input"
-        />
+        <div className="flex items-center gap-2">
+          <span
+            className="grid h-12 shrink-0 place-items-center rounded-full border border-line bg-surface px-4 text-sm text-muted"
+            aria-hidden
+          >
+            +91
+          </span>
+          <input
+            id="whatsapp"
+            name="whatsapp"
+            type="tel"
+            inputMode="tel"
+            required
+            maxLength={16}
+            defaultValue={listing?.whatsapp ?? ""}
+            placeholder="98765 43210"
+            autoComplete="tel-national"
+            aria-invalid={Boolean(errors.whatsapp)}
+            aria-describedby={errors.whatsapp ? "whatsapp-error" : "whatsapp-hint"}
+            className="input"
+          />
+        </div>
         <p id="whatsapp-hint" className="hint">
           Hidden from the public. Only signed-in buyers who tap “Contact seller” receive a WhatsApp link.
         </p>

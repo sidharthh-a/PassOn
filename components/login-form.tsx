@@ -106,7 +106,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
             type="email"
             autoComplete="email"
             required
-            placeholder="you@example.com"
+            placeholder="name@email.com"
             aria-invalid={Boolean(state.fieldErrors?.email)}
             aria-describedby={state.fieldErrors?.email ? "email-error" : undefined}
             className="input"
@@ -137,7 +137,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
             required
             minLength={8}
             maxLength={72}
-            placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
+            placeholder={mode === "signup" ? "At least 8 characters" : "Enter your password"}
             aria-invalid={Boolean(state.fieldErrors?.password)}
             aria-describedby={state.fieldErrors?.password ? "password-error" : mode === "signup" ? "password-hint" : undefined}
             className="input"
