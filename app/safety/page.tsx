@@ -47,7 +47,7 @@ const CATEGORY_NOTES: Record<Category, string> = {
 
 export default function SafetyPage() {
   return (
-    <div className="shell max-w-3xl space-y-10 py-12 pb-16">
+    <div className="shell max-w-3xl space-y-10 page-pad">
       <header>
         <p className="eyebrow">Safety</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">

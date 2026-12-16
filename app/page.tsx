@@ -28,7 +28,7 @@ const STEPS = [
 
 export default function HomePage() {
   return (
-    <div className="pb-16">
+    <div>
       {/* ---------------------------------------------------------------- hero */}
       <section className="border-b border-line">
         <div className="shell grid gap-12 py-14 md:grid-cols-[1.1fr_0.9fr] md:items-center md:py-20">
@@ -48,11 +48,11 @@ export default function HomePage() {
             </p>
 
             <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
-              <Link href="/browse" className="btn-primary min-h-12 px-6 text-[15px]">
+              <Link href="/browse" className="btn-primary px-6 text-[15px]">
                 Browse passes
                 <ArrowRightIcon className="size-4" aria-hidden />
               </Link>
-              <Link href="/dashboard/new" className="btn-secondary min-h-12 px-6 text-[15px]">
+              <Link href="/dashboard/new" className="btn-secondary px-6 text-[15px]">
                 Post a pass
                 <PlusIcon className="size-4" aria-hidden />
               </Link>
@@ -165,7 +165,7 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-          <Link href="/safety" className="btn-primary min-h-10 shrink-0 px-5 text-[13px]">
+          <Link href="/safety" className="btn-primary shrink-0 px-5 text-[13px]">
             <CheckIcon className="size-4" aria-hidden />
             Read the rules
           </Link>

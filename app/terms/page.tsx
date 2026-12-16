@@ -10,7 +10,7 @@ const UPDATED = "8 December 2026";
 
 export default function TermsPage() {
   return (
-    <div className="shell max-w-3xl space-y-6 py-12 pb-16 legal">
+    <div className="shell max-w-3xl space-y-6 page-pad legal">
       <header>
         <p className="eyebrow">Terms</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.02em] text-ink">Terms of use</h1>

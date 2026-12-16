@@ -52,8 +52,8 @@ export default async function ListingPage({ params, searchParams }: Props) {
   const unavailable = sold || !upcoming;
 
   return (
-    <div className="shell max-w-2xl space-y-5 py-10 pb-16">
-      <Link href="/browse" className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted hover:text-ink">
+    <div className="shell max-w-2xl space-y-5 page-pad">
+      <Link href="/browse" className="inline-flex min-h-11 items-center gap-1.5 text-xs text-muted hover:text-ink">
         <ArrowLeftIcon className="size-3.5" aria-hidden />
         Back to browse
       </Link>

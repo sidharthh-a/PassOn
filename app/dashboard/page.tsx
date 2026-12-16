@@ -50,7 +50,7 @@ export default async function DashboardPage({
   const past = listings.filter((listing) => listing.status !== "active" || !isUpcoming(listing.event_at));
 
   return (
-    <div className="shell max-w-3xl space-y-8 py-10 pb-16">
+    <div className="shell max-w-3xl space-y-8 page-pad">
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-3xl font-semibold tracking-[-0.02em]">Your passes</h1>

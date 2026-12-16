@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="shell max-w-3xl space-y-10 py-12 pb-16 legal">
+    <div className="shell max-w-3xl space-y-10 page-pad legal">
       <header>
         <p className="eyebrow">About</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">

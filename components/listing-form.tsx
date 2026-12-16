@@ -349,7 +349,7 @@ export function ListingForm({
       </div>
       {/* The sticky button and the spacer below it are direct children of the form so the
           sticky wrapper has room to lift above the fixed mobile nav (a short parent clamps it). */}
-      <div className="sticky bottom-24 z-10 md:static">
+      <div className="sticky bottom-[calc(var(--nav-space)+0.5rem)] z-10 md:static">
         <SubmitButton label={submitLabel} />
       </div>
       <div aria-hidden className="h-24 md:hidden" />

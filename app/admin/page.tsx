@@ -70,7 +70,7 @@ export default async function AdminPage() {
   const sellers = [...sellerMap.values()];
 
   return (
-    <div className="shell max-w-5xl space-y-8 py-8 pb-16">
+    <div className="shell max-w-5xl space-y-8 page-pad">
       <header>
         <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Moderation</h1>
         <p className="mt-1 text-sm text-muted">

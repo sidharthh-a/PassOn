@@ -2,7 +2,7 @@ import { ListingCardSkeleton } from "@/components/listing-card";
 
 export default function BrowseLoading() {
   return (
-    <div className="shell space-y-6 py-10 pb-16" aria-busy>
+    <div className="shell space-y-6 page-pad" aria-busy>
       <div className="space-y-3">
         <div className="skeleton h-9 w-56" />
         <div className="skeleton h-4 w-full max-w-md" />

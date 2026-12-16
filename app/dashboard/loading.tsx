@@ -1,6 +1,6 @@
 export default function DashboardLoading() {
   return (
-    <div className="shell max-w-3xl space-y-8 py-10 pb-16" aria-busy>
+    <div className="shell max-w-3xl space-y-8 page-pad" aria-busy>
       <div className="flex items-center justify-between">
         <div className="space-y-2">
           <div className="skeleton h-9 w-44" />

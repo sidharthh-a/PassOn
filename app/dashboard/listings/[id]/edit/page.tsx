@@ -23,9 +23,9 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
   const [whatsapp, placeSuggestions] = await Promise.all([getMyListingWhatsapp(id), getRouteSuggestions()]);
 
   return (
-    <div className="shell max-w-xl space-y-6 py-10 pb-16">
+    <div className="shell max-w-xl space-y-6 page-pad">
       <header>
-        <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted hover:text-ink">
+        <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-1.5 text-xs text-muted hover:text-ink">
           <ArrowLeftIcon className="size-3.5" aria-hidden />
           Back to dashboard
         </Link>
