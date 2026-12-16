@@ -14,9 +14,9 @@ export const metadata: Metadata = { title: "Post a pass" };
 export const dynamic = "force-dynamic";
 
 export default async function NewListingPage() {
-  const user = await getCurrentUser();
+  // Cached suggestions do not depend on the user; fetch both at once.
+  const [user, placeSuggestions] = await Promise.all([getCurrentUser(), getRouteSuggestions()]);
   if (!user) redirect("/login?next=/dashboard/new");
-  const placeSuggestions = await getRouteSuggestions();
 
   return (
     <div className="shell max-w-xl space-y-6 page-pad">

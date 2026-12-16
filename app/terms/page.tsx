@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   description: "The rules for using PassOn, including what the platform does and does not do.",
 };
 
+// Pure static page: no Supabase, no auth, no cookies. The build fails if that changes.
+export const dynamic = "error";
+
 const UPDATED = "8 December 2026";
 
 export default function TermsPage() {

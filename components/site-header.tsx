@@ -91,6 +91,7 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch
                   aria-current={active ? "page" : undefined}
                   className={`rounded-full px-3 py-2 text-sm transition ${
                     active ? "font-medium text-ink" : "text-muted hover:text-ink"
@@ -168,6 +169,7 @@ export function SiteHeader() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch
                     className="flex min-h-11 items-center rounded-full px-4 text-sm text-ink transition hover:bg-surface"
                   >
                     {item.label}

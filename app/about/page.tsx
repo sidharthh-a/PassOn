@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   description: "Why PassOn exists and how the noticeboard works for students.",
 };
 
+// Pure static page: no Supabase, no auth, no cookies. The build fails if that changes.
+export const dynamic = "error";
+
 export default function AboutPage() {
   return (
     <div className="shell max-w-3xl space-y-10 page-pad legal">

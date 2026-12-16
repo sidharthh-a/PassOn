@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   description: "What PassOn collects, what it never shows publicly, and how to get your data removed.",
 };
 
+// Pure static page: no Supabase, no auth, no cookies. The build fails if that changes.
+export const dynamic = "error";
+
 const UPDATED = "11 December 2026";
 
 export default function PrivacyPage() {

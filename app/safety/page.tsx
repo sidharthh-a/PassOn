@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   description: "How to buy and sell spare train, bus, movie and event tickets without getting scammed.",
 };
 
+// Pure static page: no Supabase, no auth, no cookies. The build fails if that changes.
+export const dynamic = "error";
+
 const RULES = [
   {
     title: "Meet somewhere public",

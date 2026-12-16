@@ -36,6 +36,7 @@ export function BottomNav() {
             <li key={href} className="flex-1">
               <Link
                 href={href}
+                prefetch
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] transition ${
                   active ? "font-medium text-ink" : "text-muted"
@@ -81,7 +82,7 @@ export function SiteFooter() {
               ["Safety tips", "/safety"],
             ].map(([label, href]) => (
               <li key={href}>
-                <Link href={href} className="flex min-h-11 items-center text-muted transition hover:text-ink">
+                <Link href={href} prefetch className="flex min-h-11 items-center text-muted transition hover:text-ink">
                   {label}
                 </Link>
               </li>
@@ -97,7 +98,7 @@ export function SiteFooter() {
               ["Privacy", "/privacy"],
             ].map(([label, href]) => (
               <li key={href}>
-                <Link href={href} className="flex min-h-11 items-center text-muted transition hover:text-ink">
+                <Link href={href} prefetch className="flex min-h-11 items-center text-muted transition hover:text-ink">
                   {label}
                 </Link>
               </li>
