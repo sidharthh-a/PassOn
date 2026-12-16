@@ -148,13 +148,13 @@ export function BrowseFilters({
       </form>
 
       <div className="relative -mx-5">
-        <div className="flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="tablist" aria-label="Category">
+        <div className="chip-row" role="tablist" aria-label="Category">
           <Link
             href="/browse"
             role="tab"
             aria-selected={category === "all"}
             scroll={false}
-            className={`chip shrink-0 ${category === "all" ? "chip-active" : ""}`}
+            className={`chip chip-tall px-5 ${category === "all" ? "chip-active" : ""}`}
           >
             All
           </Link>
@@ -169,7 +169,7 @@ export function BrowseFilters({
                 role="tab"
                 aria-selected={category === item}
                 scroll={false}
-                className={`chip shrink-0 ${category === item ? "chip-active" : ""}`}
+                className={`chip chip-tall px-5 ${category === item ? "chip-active" : ""}`}
               >
                 <CategoryIcon category={item} className="size-4" />
                 {CATEGORY_META[item].label}
@@ -184,12 +184,12 @@ export function BrowseFilters({
       </div>
 
       <div className="relative -mx-5">
-        <div className="flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="group" aria-label="Date">
+        <div className="chip-row" role="group" aria-label="Date">
           <button
             type="button"
             onClick={() => update({ date: null })}
             aria-pressed={!date}
-            className={`chip shrink-0 ${!date ? "chip-active" : ""}`}
+            className={`chip chip-tall px-5 ${!date ? "chip-active" : ""}`}
           >
             Any day
           </button>
@@ -199,12 +199,10 @@ export function BrowseFilters({
               type="button"
               onClick={() => update({ date: date === day.value ? null : day.value })}
               aria-pressed={date === day.value}
-              className={`chip h-11 shrink-0 flex-col gap-0.5 px-4 py-0 text-[10px] leading-none ${
-                date === day.value ? "chip-active" : ""
-              }`}
+              className={`chip day-chip ${date === day.value ? "chip-active" : ""}`}
             >
-              <span className="tracking-[0.08em]">{day.weekday}</span>
-              <span className="text-sm leading-none font-medium tabular-nums">{day.day}</span>
+              <span className="day-chip-weekday">{day.weekday}</span>
+              <span className="day-chip-day">{day.day}</span>
             </button>
           ))}
         </div>

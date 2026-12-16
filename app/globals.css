@@ -207,6 +207,75 @@
     @apply border-ink bg-solid text-solid-ink hover:text-solid-ink;
   }
 
+  /* Horizontal chip rows: scrollable, no scrollbar, soft snapping. */
+  .chip-row {
+    @apply flex gap-2 overflow-x-auto px-5 pb-1;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding-left: 1.25rem;
+  }
+
+  .chip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip-row > * {
+    scroll-snap-align: start;
+  }
+
+  /* Tall chips: one fixed height for the category row and the date row. */
+  .chip-tall {
+    @apply h-16 min-h-16 shrink-0 justify-center text-center;
+  }
+
+  /* Date chip: fixed size, column layout, text centered on both axes. */
+  .day-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 4rem;
+    min-height: 4rem;
+    flex-shrink: 0;
+    gap: 2px;
+    padding: 0;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .day-chip-weekday {
+    display: block;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .day-chip-day {
+    display: block;
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day-chip.chip-active .day-chip-weekday {
+    color: var(--solid-ink);
+    opacity: 0.8;
+  }
+
+  .day-chip.chip-active .day-chip-day {
+    color: var(--solid-ink);
+  }
+
   .tag {
     @apply inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] font-medium tracking-wide text-muted;
   }
