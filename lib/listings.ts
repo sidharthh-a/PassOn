@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { timed } from "@/lib/perf";
 import { splitRoute } from "./routes";
-import { createPublicSupabase, createServerSupabase } from "./supabase/server";
+import { createPublicSupabase, createServerSupabase, getCurrentUser } from "./supabase/server";
 import type { AdminListingRow, Category, Listing, MyProfile, ReportRow, SellerSummary } from "./types";
 import { CATEGORIES } from "./types";
 
@@ -52,6 +52,11 @@ export interface FeedFilters {
   limit?: number;
   /** 1-based page number. */
   page?: number;
+  /**
+   * Ask Postgres for an exact total. Only the home page uses it; Browse shows
+   * the rows it has and skips this extra count on every filter tap.
+   */
+  withCount?: boolean;
 }
 
 export interface FeedResult {
@@ -72,8 +77,8 @@ export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
 
   let query = supabase
     .from("listings")
-    // One query returns the rows, the page count and the live total.
-    .select(LISTING_COLUMNS, { count: "exact" })
+    // The home page also needs the live total; other feeds skip the exact count.
+    .select(LISTING_COLUMNS, filters.withCount ? { count: "exact" } : undefined)
     .eq("status", "active")
     .gte("event_at", new Date().toISOString());
 
@@ -135,7 +140,7 @@ export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
  */
 export const getHomeData = unstable_cache(
   async (): Promise<{ listings: Listing[]; configured: boolean; liveTotal: number | null }> => {
-    const feed = await getFeed({ limit: 6 });
+    const feed = await getFeed({ limit: 6, withCount: true });
     return { listings: feed.listings, configured: feed.configured, liveTotal: feed.total };
   },
   ["home-data"],
@@ -220,16 +225,17 @@ const getListingCached = unstable_cache(
 export const getListingById = cache((id: string) => getListingCached(id));
 
 export async function getMyListings(): Promise<Listing[]> {
+  // React cache(): shares the page's single getUser() call inside one request.
+  const user = await getCurrentUser();
+  if (!user) return [];
   const supabase = await createServerSupabase();
   if (!supabase) return [];
-  const { data: userData } = await timed("auth.getUser", () => supabase.auth.getUser());
-  if (!userData.user) return [];
 
   const { data, error } = await timed("db.getMyListings", () =>
     supabase
       .from("listings")
       .select(LISTING_COLUMNS)
-      .eq("seller_id", userData.user.id)
+      .eq("seller_id", user.id)
       .order("created_at", { ascending: false })
       // A seller can post 5 a day, so 100 covers months of history and keeps the
       // dashboard payload bounded.

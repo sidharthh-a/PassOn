@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { CATEGORIES, type Category } from "@/lib/types";
 import { CATEGORY_META } from "@/lib/format";
 import { CategoryIcon } from "./category-icon";
@@ -42,6 +42,17 @@ export function BrowseFilters({
   const [fromTerm, setFromTerm] = useState(from);
   const [toTerm, setToTerm] = useState(to);
   const [isPending, startTransition] = useTransition();
+  // Chip highlight moves on tap; the URL and results follow when the server answers.
+  const [pendingCategory, setPendingCategory] = useState<Category | "all" | null>(null);
+  const [pendingDate, setPendingDate] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingCategory(null);
+    setPendingDate(null);
+  }, [category, date]);
+
+  const shownCategory = pendingCategory ?? category;
+  const shownDate = pendingDate ?? date;
 
   function update(changes: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -51,13 +62,14 @@ export function BrowseFilters({
     }
     params.delete("page");
     const query = params.toString();
-    startTransition(() => router.push(query ? `/browse?${query}` : "/browse"));
+    // replace + no scroll: filters do not add history entries or jump to the top.
+    startTransition(() => router.replace(query ? `/browse?${query}` : "/browse", { scroll: false }));
   }
 
   const hasFilters = Boolean(q || from || to || date) || category !== "all";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" aria-busy={isPending || undefined}>
       <form
         role="search"
         aria-label="Search and filter passes"
@@ -152,9 +164,10 @@ export function BrowseFilters({
           <Link
             href="/browse"
             role="tab"
-            aria-selected={category === "all"}
+            aria-selected={shownCategory === "all"}
             scroll={false}
-            className={`chip chip-tall px-5 ${category === "all" ? "chip-active" : ""}`}
+            onClick={() => setPendingCategory("all")}
+            className={`chip chip-tall px-5 ${shownCategory === "all" ? "chip-active" : ""}`}
           >
             All
           </Link>
@@ -162,14 +175,16 @@ export function BrowseFilters({
             const params = new URLSearchParams(searchParams.toString());
             params.set("category", item);
             params.delete("page");
+            const selected = shownCategory === item;
             return (
               <Link
                 key={item}
                 href={`/browse${params.toString() ? `?${params.toString()}` : ""}`}
                 role="tab"
-                aria-selected={category === item}
+                aria-selected={selected}
                 scroll={false}
-                className={`chip chip-tall px-5 ${category === item ? "chip-active" : ""}`}
+                onClick={() => setPendingCategory(item)}
+                className={`chip chip-tall px-5 ${selected ? "chip-active" : ""}`}
               >
                 <CategoryIcon category={item} className="size-4" />
                 {CATEGORY_META[item].label}
@@ -187,24 +202,32 @@ export function BrowseFilters({
         <div className="chip-row" role="group" aria-label="Date">
           <button
             type="button"
-            onClick={() => update({ date: null })}
-            aria-pressed={!date}
-            className={`chip chip-tall px-5 ${!date ? "chip-active" : ""}`}
+            onClick={() => {
+              setPendingDate("");
+              update({ date: null });
+            }}
+            aria-pressed={shownDate === ""}
+            className={`chip chip-tall px-5 ${shownDate === "" ? "chip-active" : ""}`}
           >
             Any day
           </button>
-          {days.map((day) => (
+          {days.map((day) => {
+            const selected = shownDate === day.value;
+            return (
             <button
               key={day.value}
               type="button"
-              onClick={() => update({ date: date === day.value ? null : day.value })}
-              aria-pressed={date === day.value}
-              className={`chip day-chip ${date === day.value ? "chip-active" : ""}`}
+              onClick={() => {
+                setPendingDate(date === day.value ? "" : day.value);
+                update({ date: date === day.value ? null : day.value });
+              }}
+              aria-pressed={selected}
+              className={`chip day-chip ${selected ? "chip-active" : ""}`}
             >
               <span className="day-chip-weekday">{day.weekday}</span>
               <span className="day-chip-day">{day.day}</span>
             </button>
-          ))}
+          )})}
         </div>
         <span
           aria-hidden
