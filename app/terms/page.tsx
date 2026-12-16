@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { buildMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Terms of use",
   description: "The rules for using PassOn, including what the platform does and does not do.",
-};
+  path: "/terms",
+});
 
 // Pure static page: no Supabase, no auth, no cookies. The build fails if that changes.
 export const dynamic = "error";

@@ -1,14 +1,21 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeftIcon } from "@/components/icons";
 import { ListingForm } from "@/components/listing-form";
 import { updateListingAction } from "@/lib/actions/listings";
 import { getListingById, getMyListingWhatsapp, getRouteSuggestions } from "@/lib/listings";
+import { buildMetadata } from "@/lib/metadata";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { whatsappForInput } from "@/lib/validation";
 
-export const metadata: Metadata = { title: "Edit listing" };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return buildMetadata({
+    title: "Edit listing",
+    description: "Change the details of one of your PassOn listings.",
+    path: `/dashboard/listings/${id}/edit`,
+  });
+}
 
 export const dynamic = "force-dynamic";
 

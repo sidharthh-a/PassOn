@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Privacy",
+export const metadata = buildMetadata({
+  title: "Privacy policy",
   description: "What PassOn collects, what it never shows publicly, and how to get your data removed.",
-};
+  path: "/privacy",
+});
 
 // Pure static page: no Supabase, no auth, no cookies. The build fails if that changes.
 export const dynamic = "error";

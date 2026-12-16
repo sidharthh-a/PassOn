@@ -8,6 +8,7 @@ import { ReportButton } from "@/components/report-button";
 import { ArrowLeftIcon, CheckIcon, PencilIcon, ShieldIcon, TicketIcon } from "@/components/icons";
 import { CATEGORY_META, formatEventDate, formatPostedAgo, formatPrice, isUpcoming } from "@/lib/format";
 import { getListingById } from "@/lib/listings";
+import { buildMetadata } from "@/lib/metadata";
 import { getCurrentUser } from "@/lib/supabase/server";
 import type { Listing } from "@/lib/types";
 
@@ -19,23 +20,31 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const listing = await getListingById(id);
-  if (!listing) return { title: "Listing not found" };
-  const title = `${listing.title} — ${formatPrice(listing.price)}`;
-  const description = `${CATEGORY_META[listing.category].label} pass · ${listing.route} · ${formatEventDate(listing.event_at)}`;
+  if (!listing) {
+    return buildMetadata({
+      title: "Listing not found",
+      description: "This pass is no longer on the board.",
+      path: `/listings/${id}`,
+    });
+  }
 
-  return {
-    title,
+  // Public listing fields only: category, route or venue, date and price.
+  const description = `${CATEGORY_META[listing.category].label} pass · ${listing.route} · ${formatEventDate(listing.event_at)} · ${formatPrice(listing.price)}`;
+
+  return buildMetadata({
+    title: listing.title,
+    socialTitle: listing.title,
     description,
-    alternates: { canonical: `/listings/${listing.id}` },
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      url: `/listings/${listing.id}`,
-      publishedTime: listing.created_at,
+    path: `/listings/${listing.id}`,
+    type: "article",
+    publishedTime: listing.created_at,
+    image: {
+      url: `/listings/${listing.id}/opengraph-image`,
+      width: 1200,
+      height: 630,
+      alt: "A spare pass on PassOn",
     },
-    twitter: { card: "summary_large_image", title, description },
-  };
+  });
 }
 
 /**

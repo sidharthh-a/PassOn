@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
@@ -22,13 +21,16 @@ import {
 } from "@/lib/actions/listings";
 import { CATEGORY_META, formatEventDate, formatPrice, isUpcoming } from "@/lib/format";
 import { getMyListings, getMyProfile } from "@/lib/listings";
+import { buildMetadata } from "@/lib/metadata";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { MAX_LISTINGS_PER_DAY } from "@/lib/validation";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Your dashboard",
-};
+  description: "See your live passes, manage old listings and change your PassOn seller profile.",
+  path: "/dashboard",
+});
 
 export const dynamic = "force-dynamic";
 

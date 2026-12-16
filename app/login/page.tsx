@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
 import { Logo } from "@/components/logo";
+import { buildMetadata } from "@/lib/metadata";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Sign in",
   description: "Sign in to PassOn with your email and password, or with Google.",
-};
+  path: "/login",
+});
 
 export const dynamic = "force-dynamic";
 

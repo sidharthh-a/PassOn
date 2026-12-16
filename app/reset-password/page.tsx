@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { ResetPasswordForm } from "@/components/reset-password-form";
+import { buildMetadata } from "@/lib/metadata";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Set a new password",
   description: "Choose a new password for your PassOn account.",
-};
+  path: "/reset-password",
+});
 
 export const dynamic = "force-dynamic";
 

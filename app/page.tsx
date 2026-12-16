@@ -6,10 +6,19 @@ import { ArrowRightIcon, CheckIcon, ClockIcon, PlusIcon, ShieldIcon, TicketIcon 
 import { HomeFeed, HomeFeedSkeleton } from "@/components/home-feed";
 import { SafetyBanner } from "@/components/safety-banner";
 import { CATEGORY_META } from "@/lib/format";
+import { buildMetadata } from "@/lib/metadata";
 import { CATEGORIES } from "@/lib/types";
 
 // Cached for a minute; listing actions expire the "listings" tag at once.
 export const revalidate = 60;
+
+export const metadata = buildMetadata({
+  title: "PassOn — pass on your spare ticket",
+  description:
+    "A noticeboard for students to pass on spare train, bus, movie and event tickets, then meet safely to hand them over.",
+  path: "/",
+  fullTitle: true,
+});
 
 const STEPS = [
   {

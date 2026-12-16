@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckIcon, ShieldIcon } from "@/components/icons";
+import { buildMetadata } from "@/lib/metadata";
 import type { Category } from "@/lib/types";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Safety tips",
   description: "How to buy and sell spare train, bus, movie and event tickets without getting scammed.",
-};
+  path: "/safety",
+});
 
 // Pure static page: no Supabase, no auth, no cookies. The build fails if that changes.
 export const dynamic = "error";

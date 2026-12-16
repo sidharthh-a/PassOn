@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ListingForm } from "@/components/listing-form";
@@ -6,10 +5,15 @@ import { SafetyBanner } from "@/components/safety-banner";
 import { ArrowLeftIcon } from "@/components/icons";
 import { createListingAction } from "@/lib/actions/listings";
 import { getRouteSuggestions } from "@/lib/listings";
+import { buildMetadata } from "@/lib/metadata";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-export const metadata: Metadata = { title: "Post a pass" };
+export const metadata = buildMetadata({
+  title: "Post a pass",
+  description: "Post a spare train, bus, movie or event pass for other students to find.",
+  path: "/dashboard/new",
+});
 
 export const dynamic = "force-dynamic";
 

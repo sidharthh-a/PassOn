@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRightIcon, ShieldIcon, TicketIcon } from "@/components/icons";
+import { buildMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "About",
   description: "Why PassOn exists and how the noticeboard works for students.",
-};
+  path: "/about",
+});
 
 // Pure static page: no Supabase, no auth, no cookies. The build fails if that changes.
 export const dynamic = "error";

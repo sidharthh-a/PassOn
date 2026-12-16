@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { BrowseFilters } from "@/components/browse-filters";
 import { ListingsGrid } from "@/components/listings-grid";
@@ -6,13 +5,15 @@ import { SafetyBanner } from "@/components/safety-banner";
 import { SetupNotice } from "@/components/setup-notice";
 import { CATEGORY_META, upcomingDays } from "@/lib/format";
 import { BROWSE_PAGE_SIZE, getFeed, getRouteSuggestions } from "@/lib/listings";
+import { buildMetadata } from "@/lib/metadata";
 import { isValidCategory } from "@/lib/validation";
 import type { Category } from "@/lib/types";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Browse passes",
   description: "Search spare train, bus, movie and event passes posted by students.",
-};
+  path: "/browse",
+});
 
 export const dynamic = "force-dynamic";
 

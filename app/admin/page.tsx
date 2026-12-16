@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
@@ -11,10 +10,15 @@ import {
 } from "@/lib/actions/admin";
 import { formatEventDate, formatPostedAgo, formatPrice } from "@/lib/format";
 import { getAdminListings, getAdminReports, getMyProfile } from "@/lib/listings";
+import { buildMetadata } from "@/lib/metadata";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { formatWhatsappForOwner } from "@/lib/validation";
 
-export const metadata: Metadata = { title: "Moderation" };
+export const metadata = buildMetadata({
+  title: "Moderation",
+  description: "Review reports, moderate listings and mark reliable sellers as verified.",
+  path: "/admin",
+});
 
 export const dynamic = "force-dynamic";
 
