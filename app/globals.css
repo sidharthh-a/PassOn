@@ -33,7 +33,7 @@
   --radius-card: 1.5rem;
   --radius-panel: 1rem;
   --page-top: 3rem;
-  --page-bottom: 4rem;
+  --page-bottom: 2rem;
   --nav-h: 4.5rem;
   --nav-gap: 0.75rem;
   --nav-space: calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom, 0px));
