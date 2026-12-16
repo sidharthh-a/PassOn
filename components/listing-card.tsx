@@ -21,7 +21,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] opacity-60">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] opacity-80">
               <CategoryIcon category={listing.category} className="size-3.5" />
               {meta.label}
             </span>
@@ -34,7 +34,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
               {listing.title}
             </Link>
           </h3>
-          <p className="truncate text-sm opacity-60">{listing.route}</p>
+          <p className="truncate text-sm opacity-80">{listing.route}</p>
         </div>
 
         {!alert && (
@@ -44,7 +44,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-current/10 pt-3 text-xs opacity-70">
+      <div className="flex items-center justify-between gap-2 border-t border-current/10 pt-3 text-xs opacity-80">
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <ClockIcon className="size-3.5 shrink-0" />
           <span className="truncate">{formatEventDate(listing.event_at)}</span>

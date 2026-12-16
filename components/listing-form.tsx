@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/listings";
@@ -228,9 +229,9 @@ export function ListingForm({
       <div className="border-t border-line pt-5">
         <p className="mb-4 text-xs leading-relaxed text-muted">
           By posting you agree to the{" "}
-          <a href="/terms" className="link">
+          <Link href="/terms" className="link">
             terms
-          </a>{" "}
+          </Link>{" "}
           and confirm you are passing on your own ticket.
         </p>
         <div className="sticky bottom-24 z-10 md:static">

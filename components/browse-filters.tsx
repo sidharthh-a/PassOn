@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { CATEGORIES, type Category } from "@/lib/types";
@@ -80,28 +81,30 @@ export function BrowseFilters({
       </form>
 
       <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="tablist" aria-label="Category">
-        <a
+        <Link
           href="/browse"
           role="tab"
           aria-selected={category === "all"}
+          scroll={false}
           className={`chip shrink-0 ${category === "all" ? "chip-active" : ""}`}
         >
           All
-        </a>
+        </Link>
         {CATEGORIES.map((item) => {
           const params = new URLSearchParams(searchParams.toString());
           params.set("category", item);
           return (
-            <a
+            <Link
               key={item}
               href={`/browse${params.toString() ? `?${params.toString()}` : ""}`}
               role="tab"
               aria-selected={category === item}
+              scroll={false}
               className={`chip shrink-0 ${category === item ? "chip-active" : ""}`}
             >
               <CategoryIcon category={item} className="size-4" />
               {CATEGORY_META[item].label}
-            </a>
+            </Link>
           );
         })}
       </div>
@@ -143,7 +146,7 @@ export function BrowseFilters({
               id="feed-sort"
               value={sort}
               onChange={(event) => update({ sort: event.target.value })}
-              className="h-10 appearance-none rounded-full border border-line bg-card pr-9 pl-4 text-xs text-ink focus:border-ink focus:outline-none"
+              className="h-11 appearance-none rounded-full border border-line bg-card pr-9 pl-4 text-xs text-ink focus:border-ink focus:outline-none"
             >
               <option value="soonest">Soonest first</option>
               <option value="newest">Recently posted</option>
@@ -152,9 +155,9 @@ export function BrowseFilters({
             <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-muted" />
           </div>
           {hasFilters && (
-            <a href="/browse" className="text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink">
+            <Link href="/browse" className="inline-flex min-h-11 items-center text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink">
               Clear filters
-            </a>
+            </Link>
           )}
         </div>
         <p className="text-xs text-muted" aria-live="polite">

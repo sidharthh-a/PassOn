@@ -132,11 +132,11 @@
   }
 
   .btn-ghost {
-    @apply min-h-10 px-3 text-muted hover:text-ink;
+    @apply min-h-11 px-3 text-muted hover:text-ink;
   }
 
   .btn-danger {
-    @apply min-h-10 border border-danger/40 px-4 text-danger hover:bg-danger-soft;
+    @apply min-h-11 border border-danger/40 px-4 text-danger hover:bg-danger-soft;
   }
 
   .icon-btn {

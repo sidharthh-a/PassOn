@@ -72,7 +72,7 @@ export default async function AdminPage() {
   return (
     <div className="shell max-w-5xl space-y-8 py-8 pb-16">
       <header>
-        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">Moderation</h1>
+        <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Moderation</h1>
         <p className="mt-1 text-sm text-muted">
           Review reports, remove listings that break the rules, and mark trusted sellers as verified.
         </p>
@@ -89,13 +89,13 @@ export default async function AdminPage() {
         ].map((stat) => (
           <div key={stat.label} className="card p-4">
             <p className="eyebrow">{stat.label}</p>
-            <p className="mt-1 text-2xl font-black">{stat.value}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{stat.value}</p>
           </div>
         ))}
       </div>
 
       <section aria-labelledby="reports-heading" className="space-y-3">
-        <h2 id="reports-heading" className="flex items-center gap-2 text-lg font-bold">
+        <h2 id="reports-heading" className="flex items-center gap-2 text-lg font-medium">
           <FlagIcon className="size-5 text-danger" aria-hidden />
           Reports
         </h2>
@@ -135,7 +135,7 @@ export default async function AdminPage() {
                       <form action={adminResolveReportAction}>
                         <input type="hidden" name="reportId" value={report.id} />
                         <input type="hidden" name="status" value="resolved" />
-                        <button type="submit" className="btn-secondary min-h-9 px-3 text-xs">
+                        <button type="submit" className="btn-secondary px-3 text-xs">
                           Mark resolved
                         </button>
                       </form>
@@ -152,7 +152,7 @@ export default async function AdminPage() {
                     <input type="hidden" name="listingId" value={report.listing_id} />
                     <ConfirmSubmitButton
                       message="Remove this listing from the site?"
-                      className="btn-danger min-h-9 px-3 text-xs"
+                      className="btn-danger px-3 text-xs"
                     >
                       <TrashIcon className="size-4" aria-hidden />
                       Remove listing
@@ -166,7 +166,7 @@ export default async function AdminPage() {
       </section>
 
       <section aria-labelledby="sellers-heading" className="space-y-3">
-        <h2 id="sellers-heading" className="flex items-center gap-2 text-lg font-bold">
+        <h2 id="sellers-heading" className="flex items-center gap-2 text-lg font-medium">
           <ShieldIcon className="size-5 text-brand" aria-hidden />
           Sellers
         </h2>
@@ -187,7 +187,7 @@ export default async function AdminPage() {
               <form action={setSellerVerifiedAction}>
                 <input type="hidden" name="sellerId" value={seller.id} />
                 <input type="hidden" name="verified" value={seller.verified ? "false" : "true"} />
-                <button type="submit" className="btn-secondary min-h-9 px-3 text-xs">
+                <button type="submit" className="btn-secondary px-3 text-xs">
                   {seller.verified ? "Remove verification" : "Mark verified"}
                 </button>
               </form>
@@ -197,7 +197,7 @@ export default async function AdminPage() {
       </section>
 
       <section aria-labelledby="listings-heading" className="space-y-3">
-        <h2 id="listings-heading" className="text-lg font-bold">
+        <h2 id="listings-heading" className="text-lg font-medium">
           All listings
         </h2>
         <div className="card divide-y divide-line">
@@ -232,7 +232,7 @@ export default async function AdminPage() {
                       name="status"
                       value={listing.status === "hidden" ? "active" : "hidden"}
                     />
-                    <button type="submit" className="btn-secondary min-h-9 px-3 text-xs">
+                    <button type="submit" className="btn-secondary px-3 text-xs">
                       {listing.status === "hidden" ? "Show on board" : "Hide from board"}
                     </button>
                   </form>
@@ -241,7 +241,7 @@ export default async function AdminPage() {
                   <input type="hidden" name="listingId" value={listing.id} />
                   <ConfirmSubmitButton
                     message={`Remove "${listing.title}" from the site?`}
-                    className="btn-danger min-h-9 px-3 text-xs"
+                    className="btn-danger px-3 text-xs"
                   >
                     <TrashIcon className="size-4" aria-hidden /> Remove
                   </ConfirmSubmitButton>

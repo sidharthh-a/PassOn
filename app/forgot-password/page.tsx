@@ -24,7 +24,7 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        <div className="rounded-[28px] border border-line p-5 sm:p-6">
+        <div className="rounded-3xl border border-line p-5 sm:p-6">
           {isSupabaseConfigured() ? (
             <ForgotPasswordForm />
           ) : (

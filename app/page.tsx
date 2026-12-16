@@ -61,7 +61,7 @@ export default function HomePage() {
           </div>
 
           {/* Sample pass card */}
-          <div className="rounded-[28px] border border-line p-6 sm:p-7">
+          <div className="rounded-3xl border border-line p-6 sm:p-7">
             <div className="flex items-center justify-between gap-3">
               <span className="tag">Sample pass</span>
               <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-muted">

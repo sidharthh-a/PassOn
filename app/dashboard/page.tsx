@@ -165,7 +165,7 @@ export default async function DashboardPage({
                     <input type="hidden" name="id" value={listing.id} />
                     <button
                       type="submit"
-                      className="icon-btn size-9 border-transparent"
+                      className="icon-btn border-transparent"
                       aria-label={`Mark ${listing.title} as sold`}
                       title="Mark sold"
                     >
@@ -174,7 +174,7 @@ export default async function DashboardPage({
                   </form>
                   <Link
                     href={`/dashboard/listings/${listing.id}/edit`}
-                    className="icon-btn size-9 border-transparent"
+                    className="icon-btn border-transparent"
                     aria-label={`Edit ${listing.title}`}
                     title="Edit"
                   >
@@ -185,7 +185,7 @@ export default async function DashboardPage({
                     <input type="hidden" name="boosted" value={listing.is_boosted ? "false" : "true"} />
                     <button
                       type="submit"
-                      className={`icon-btn size-9 border-transparent ${listing.is_boosted ? "text-ink" : ""}`}
+                      className={`icon-btn border-transparent ${listing.is_boosted ? "text-ink" : ""}`}
                       aria-label={listing.is_boosted ? "Remove boost" : "Boost this listing"}
                       title={listing.is_boosted ? "Remove boost" : "Boost"}
                     >
@@ -196,7 +196,7 @@ export default async function DashboardPage({
                     <input type="hidden" name="id" value={listing.id} />
                     <ConfirmSubmitButton
                       message="Delete this listing? This cannot be undone."
-                      className="icon-btn size-9 border-transparent"
+                      className="icon-btn border-transparent"
                       ariaLabel={`Delete ${listing.title}`}
                     >
                       <TrashIcon className="size-4" />
@@ -244,7 +244,7 @@ export default async function DashboardPage({
                     <input type="hidden" name="id" value={listing.id} />
                     <ConfirmSubmitButton
                       message="Delete this listing permanently?"
-                      className="icon-btn size-9 border-transparent"
+                      className="icon-btn border-transparent"
                       ariaLabel={`Delete ${listing.title}`}
                     >
                       <TrashIcon className="size-4" />
