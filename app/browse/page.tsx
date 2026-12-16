@@ -108,7 +108,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       )}
 
       {listings.length > 0 ? (
-        <ListingsGrid listings={listings} every={4} />
+        <ListingsGrid listings={listings} />
       ) : (
         <EmptyState
           title={q || from || to || date || category !== "all" ? "Nothing matches those filters" : "No passes on the board yet"}

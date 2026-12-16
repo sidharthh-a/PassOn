@@ -52,7 +52,7 @@ export async function HomeFeed() {
 
         <div className="mt-5">
           {listings.length > 0 ? (
-            <ListingsGrid listings={listings} every={5} />
+            <ListingsGrid listings={listings} />
           ) : (
             <EmptyState
               title="No live passes yet"

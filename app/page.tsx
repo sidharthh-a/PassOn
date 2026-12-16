@@ -5,7 +5,6 @@ import { DeletedNotice } from "@/components/deleted-notice";
 import { ArrowRightIcon, CheckIcon, ClockIcon, PlusIcon, ShieldIcon, TicketIcon } from "@/components/icons";
 import { HomeFeed, HomeFeedSkeleton } from "@/components/home-feed";
 import { SafetyBanner } from "@/components/safety-banner";
-import { SponsorCard } from "@/components/sponsor-card";
 import { CATEGORY_META } from "@/lib/format";
 import { CATEGORIES } from "@/lib/types";
 
@@ -133,7 +132,6 @@ export default function HomePage() {
           <HomeFeed />
         </Suspense>
 
-        <SponsorCard />
 
         {/* ----------------------------------------------------------- how it works */}
         <section aria-labelledby="how-heading">

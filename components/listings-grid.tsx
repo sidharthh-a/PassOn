@@ -1,24 +1,12 @@
-import { Fragment } from "react";
 import type { Listing } from "@/lib/types";
 import { ListingCard } from "./listing-card";
-import { SponsorCard } from "./sponsor-card";
 
-/**
- * Feed grid that drops a sponsor card after every `every` listings so the
- * monetisation slot stays visible without breaking the browsing rhythm.
- */
-export function ListingsGrid({ listings, every = 5 }: { listings: Listing[]; every?: number }) {
+/** Two-column feed grid of listing cards. */
+export function ListingsGrid({ listings }: { listings: Listing[] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {listings.map((listing, index) => (
-        <Fragment key={listing.id}>
-          <ListingCard listing={listing} />
-          {(index + 1) % every === 0 && index + 1 < listings.length && (
-            <div className="sm:col-span-2">
-              <SponsorCard compact />
-            </div>
-          )}
-        </Fragment>
+      {listings.map((listing) => (
+        <ListingCard key={listing.id} listing={listing} />
       ))}
     </div>
   );

@@ -103,15 +103,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2>7. Sponsored slots</h2>
-        <p>
-          Some spaces are reserved for local business sponsors. Sponsorship is clearly labelled and does not
-          influence rankings, moderation decisions, or which listings appear in the feed.
-        </p>
-      </section>
-
-      <section>
-        <h2>8. Limits of liability</h2>
+        <h2>7. Limits of liability</h2>
         <p>
           PassOn KTR is provided “as is”. To the extent the law allows, we are not liable for any loss,
           damage, missed travel, denied entry, or dispute arising from a listing or an interaction between
@@ -120,7 +112,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2>9. Changes</h2>
+        <h2>8. Changes</h2>
         <p>
           We may update these terms as the platform changes. The date at the top shows the current version;
           continuing to use PassOn KTR after a change means you accept the updated terms.

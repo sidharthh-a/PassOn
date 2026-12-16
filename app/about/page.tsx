@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRightIcon, ShieldIcon, SparkIcon, TicketIcon } from "@/components/icons";
+import { ArrowRightIcon, ShieldIcon, TicketIcon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "About",
@@ -47,8 +47,8 @@ export default function AboutPage() {
             buyers who ask for them.
           </li>
           <li>
-            <strong>We do not run ad networks.</strong> Sponsor slots are placeholders for local businesses,
-            with no trackers or third-party scripts.
+            <strong>We do not run ads or trackers.</strong> No ad networks, no pixels, no third-party
+            scripts.
           </li>
         </ul>
       </section>
@@ -63,25 +63,6 @@ export default function AboutPage() {
         <p>
           Posting is rate limited to five new listings per day per account. That keeps the feed human-sized and
           stops anyone from flooding it.
-        </p>
-      </section>
-
-      <section id="sponsors" className="scroll-mt-24 space-y-3 rounded-3xl border border-line p-6">
-        <div className="flex items-center gap-2">
-          <SparkIcon className="size-4 text-muted" aria-hidden />
-          <h2 className="m-0 text-lg font-medium">Sponsor slots</h2>
-        </div>
-        <p>
-          The home page and the browse feed each hold a single sponsor card, reserved for cafes, print shops,
-          stationery stores and coaching centres around Kattankulathur. It is plain HTML — no ad scripts, no
-          pixels, no pop-ups.
-        </p>
-        <p>
-          Want the slot?{" "}
-          <a href="mailto:sidharth.a3721@gmail.com" className="link">
-            Email us
-          </a>{" "}
-          with your business name and what students would get.
         </p>
       </section>
 
