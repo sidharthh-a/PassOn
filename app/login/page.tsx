@@ -35,11 +35,11 @@ export default async function LoginPage({
   const error = params.error ? (ERROR_TEXT[params.error] ?? ERROR_TEXT["oauth-failed"]) : undefined;
 
   return (
-    <div className="flex min-h-[75vh] items-center justify-center px-5 pt-[var(--page-top)] pb-[var(--page-bottom)]">
+    <div className="flex min-h-[75vh] items-center justify-center px-5 pt-4 pb-[calc(var(--nav-space)+1rem)] sm:pt-[var(--page-top)] md:pb-[var(--page-bottom)]">
       <div className="w-full max-w-sm">
-        <div className="mb-7 text-center">
+        <div className="mb-4 text-center sm:mb-7">
           <Logo size={44} className="mx-auto" />
-          <h1 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">Sign in to PassOn</h1>
+          <h1 className="mt-3 text-2xl font-semibold tracking-[-0.02em] sm:mt-4">Sign in to PassOn</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             You need an account to contact a seller, post a pass, or report a listing. Browsing stays open to
             everyone. Your name comes from your email address, and you can change it later.
