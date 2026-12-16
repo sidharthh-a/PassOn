@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { timed } from "@/lib/perf";
 import { splitRoute } from "./routes";
 import { createPublicSupabase, createServerSupabase } from "./supabase/server";
@@ -195,17 +196,28 @@ export async function getLiveCount(): Promise<number | null> {
   return count ?? 0;
 }
 
-export async function getListingById(id: string): Promise<Listing | null> {
-  const supabase = createPublicSupabase();
-  if (!supabase) return null;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+/**
+ * One listing, cached for 60 s under the "listings" tag and de-duplicated
+ * inside a single render (generateMetadata and the page share one query).
+ * Listing actions expire the tag at once, so sold/edited rows refresh.
+ */
+const getListingCached = unstable_cache(
+  async (id: string): Promise<Listing | null> => {
+    const supabase = createPublicSupabase();
+    if (!supabase) return null;
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
 
-  const { data, error } = await timed("db.getListingById", () =>
-    supabase.from("listings").select(LISTING_COLUMNS).eq("id", id).maybeSingle(),
-  );
-  if (error || !data) return null;
-  return mapListing(data as unknown as RawListing);
-}
+    const { data, error } = await timed("db.getListingById", () =>
+      supabase.from("listings").select(LISTING_COLUMNS).eq("id", id).maybeSingle(),
+    );
+    if (error || !data) return null;
+    return mapListing(data as unknown as RawListing);
+  },
+  ["listing-by-id"],
+  { revalidate: 60, tags: ["listings"] },
+);
+
+export const getListingById = cache((id: string) => getListingCached(id));
 
 export async function getMyListings(): Promise<Listing[]> {
   const supabase = await createServerSupabase();

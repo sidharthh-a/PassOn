@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { CategoryIcon } from "@/components/category-icon";
 import { ContactSellerButton } from "@/components/contact-seller-button";
 import { ReportButton } from "@/components/report-button";
@@ -8,8 +9,7 @@ import { ArrowLeftIcon, CheckIcon, PencilIcon, ShieldIcon, TicketIcon } from "@/
 import { CATEGORY_META, formatEventDate, formatPostedAgo, formatPrice, isUpcoming } from "@/lib/format";
 import { getListingById } from "@/lib/listings";
 import { getCurrentUser } from "@/lib/supabase/server";
-
-export const dynamic = "force-dynamic";
+import type { Listing } from "@/lib/types";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -38,32 +38,64 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ListingPage({ params, searchParams }: Props) {
-  const { id } = await params;
-  const { created } = await searchParams;
-  const [listing, user] = await Promise.all([getListingById(id), getCurrentUser()]);
+/**
+ * Signed-in state blocks only this small part. It streams in after the listing
+ * itself, so the page shell does not wait for an auth round trip.
+ */
+async function ListingActions({ listing, unavailable }: { listing: Listing; unavailable: boolean }) {
+  const user = await getCurrentUser();
+  const isOwner = user?.id === listing.seller_id;
+  const sold = listing.status === "sold";
 
-  if (!listing) notFound();
+  return (
+    <>
+      {isOwner ? (
+        <Link href={`/dashboard/listings/${listing.id}/edit`} className="btn-secondary w-full">
+          <PencilIcon className="size-4" aria-hidden />
+          Edit this listing
+        </Link>
+      ) : (
+        <ContactSellerButton
+          listingId={listing.id}
+          signedIn={Boolean(user)}
+          disabled={unavailable}
+          disabledReason={sold ? "This pass has been marked sold." : "This pass has expired."}
+        />
+      )}
+      <ReportButton listingId={listing.id} signedIn={Boolean(user)} />
+    </>
+  );
+}
 
-  const meta = CATEGORY_META[listing.category];
+function ListingActionsFallback() {
+  return (
+    <div aria-hidden>
+      <div className="skeleton h-12 w-full" />
+      <div className="mx-auto mt-3 h-3 w-56 rounded-full bg-line" />
+    </div>
+  );
+}
+
+async function ListingNotices({
+  listing,
+  searchParams,
+}: {
+  listing: Listing;
+  searchParams: Props["searchParams"];
+}) {
+  const [user, { created }] = await Promise.all([getCurrentUser(), searchParams]);
   const isOwner = user?.id === listing.seller_id;
   const upcoming = isUpcoming(listing.event_at);
   const sold = listing.status === "sold";
   const unavailable = sold || !upcoming;
 
   return (
-    <div className="shell max-w-2xl space-y-5 page-pad">
-      <Link href="/browse" className="inline-flex min-h-11 items-center gap-1.5 text-xs text-muted hover:text-ink">
-        <ArrowLeftIcon className="size-3.5" aria-hidden />
-        Back to browse
-      </Link>
-
+    <>
       {created && isOwner && (
         <p className="notice-success" role="status">
           Your pass is live. Share the link with friends or wait for a buyer to contact you.
         </p>
       )}
-
       {isOwner && (
         <p className="notice">
           This is your listing.{" "}
@@ -77,12 +109,35 @@ export default async function ListingPage({ params, searchParams }: Props) {
           .
         </p>
       )}
-
       {unavailable && !isOwner && (
         <p className="rounded-2xl border border-line p-3 text-sm text-muted" role="status">
           This pass is no longer available.
         </p>
       )}
+    </>
+  );
+}
+
+export default async function ListingPage({ params, searchParams }: Props) {
+  const { id } = await params;
+  const listing = await getListingById(id);
+  if (!listing) notFound();
+
+  const meta = CATEGORY_META[listing.category];
+  const upcoming = isUpcoming(listing.event_at);
+  const sold = listing.status === "sold";
+  const unavailable = sold || !upcoming;
+
+  return (
+    <div className="shell max-w-2xl space-y-5 page-pad">
+      <Link href="/browse" className="inline-flex min-h-11 items-center gap-1.5 text-xs text-muted hover:text-ink">
+        <ArrowLeftIcon className="size-3.5" aria-hidden />
+        Back to browse
+      </Link>
+
+      <Suspense fallback={null}>
+        <ListingNotices listing={listing} searchParams={searchParams} />
+      </Suspense>
 
       <article className="overflow-hidden rounded-3xl border border-line">
         <div className="space-y-6 p-5 sm:p-7">
@@ -148,27 +203,15 @@ export default async function ListingPage({ params, searchParams }: Props) {
         </div>
 
         <div className="space-y-3 border-t border-line bg-surface/60 p-5 sm:p-7">
-          {isOwner ? (
-            <Link href={`/dashboard/listings/${listing.id}/edit`} className="btn-secondary w-full">
-              <PencilIcon className="size-4" aria-hidden />
-              Edit this listing
-            </Link>
-          ) : (
-            <ContactSellerButton
-              listingId={listing.id}
-              signedIn={Boolean(user)}
-              disabled={unavailable}
-              disabledReason={sold ? "This pass has been marked sold." : "This pass has expired."}
-            />
-          )}
-          <ReportButton listingId={listing.id} signedIn={Boolean(user)} />
+          <Suspense fallback={<ListingActionsFallback />}>
+            <ListingActions listing={listing} unavailable={unavailable} />
+          </Suspense>
         </div>
       </article>
 
       <section className="space-y-3 rounded-3xl border border-line p-5">
         <h2 className="flex items-center gap-2 text-sm font-medium">
-          <ShieldIcon className="size-4 text-muted" aria-hidden />
-          Before you pay
+          <ShieldIcon className="size-4 text-muted" aria-hidden /> Before you pay
         </h2>
         <ul className="space-y-2 text-sm leading-relaxed text-muted">
           {[
