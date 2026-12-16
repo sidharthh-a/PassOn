@@ -61,7 +61,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       <div role="tablist" aria-label="Sign in or create an account" className="flex gap-1 rounded-full border border-line p-1">
         <button
           type="button"
@@ -89,7 +89,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
         </button>
       </div>
 
-      <form onSubmit={submit} className="space-y-4" key={mode}>
+      <form onSubmit={submit} className="space-y-3 sm:space-y-4" key={mode}>
         <input type="hidden" name="mode" value={mode} />
         <input type="hidden" name="next" value={next} />
 
