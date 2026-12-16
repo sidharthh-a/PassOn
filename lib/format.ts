@@ -6,17 +6,17 @@ export const CATEGORY_META: Record<Category, { label: string; plural: string; bl
   train: {
     label: "Train",
     plural: "Train tickets",
-    blurb: "Confirmed or waitlisted seats, mostly KTR → Chennai / Egmore / Tambaram.",
+    blurb: "Kerala ↔ Chennai and beyond. Confirm transfer rules with IRCTC first.",
   },
   bus: {
     label: "Bus",
     plural: "Bus seats",
-    blurb: "Private and government buses between Kattankulathur and the city.",
+    blurb: "Kerala ↔ Chennai buses, plus local services around Kattankulathur.",
   },
   movie: {
     label: "Movie",
     plural: "Movie shows",
-    blurb: "Spare seats for a show at the malls around KTR.",
+    blurb: "Spare seats for a show at the malls around Chennai.",
   },
   event: {
     label: "Event",

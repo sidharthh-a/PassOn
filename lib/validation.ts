@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CATEGORIES, REPORT_REASONS, type Category } from "./types";
+import { joinRoute, usesFromTo } from "./routes";
 
 /** Shared by the browser form and the server action — same rules both sides. */
 export const MAX_LISTINGS_PER_DAY = 5;
@@ -11,6 +12,9 @@ export type FieldErrors = Record<string, string>;
 export interface ListingFormValues {
   title: string;
   category: string;
+  /** Filled for train and bus posts; route is built from these two. */
+  from: string;
+  to: string;
   route: string;
   eventAt: string;
   price: string;
@@ -64,10 +68,17 @@ export function formatWhatsappForOwner(stored: string): string {
 /** Reads the listing form's fields, so the client form and server action agree on names. */
 export function readListingForm(formData: FormData): ListingFormValues {
   const read = (key: string) => String(formData.get(key) ?? "");
+  const category = read("category");
+  // Train and bus posts have separate From/To fields; movie and event keep venue.
+  const from = read("from").trim();
+  const to = read("to").trim();
+  const route = usesFromTo(category) && (from || to) ? joinRoute(from, to) : read("route");
   return {
     title: read("title"),
-    category: read("category"),
-    route: read("route"),
+    category,
+    from,
+    to,
+    route,
     eventAt: read("eventAt"),
     price: read("price"),
     note: read("note"),
@@ -169,7 +180,7 @@ const listingSchema = z.object({
   route: textField(
     2,
     160,
-    "Add the route or venue (for example: KTR → Egmore).",
+    "Add where you are travelling from and to, or the venue.",
     "Keep the route or venue under 160 characters.",
   ),
   eventAt: eventAtField,
@@ -217,6 +228,16 @@ function toFieldErrors(error: z.ZodError): FieldErrors {
 /* ------------------------------ validators ------------------------------ */
 
 export function validateListingInput(values: ListingFormValues): ValidationResult {
+  if (usesFromTo(values.category)) {
+    const from = cleanText(values.from);
+    const to = cleanText(values.to);
+    if (!from && !to) {
+      return { ok: false, errors: { route: "Add where you are travelling from and to." } };
+    }
+    if (!from) return { ok: false, errors: { route: "Add where you are travelling from." } };
+    if (!to) return { ok: false, errors: { route: "Add where you are travelling to." } };
+  }
+
   const parsed = listingSchema.safeParse(values);
   if (!parsed.success) return { ok: false, errors: toFieldErrors(parsed.error) };
 

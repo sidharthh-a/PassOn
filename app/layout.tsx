@@ -20,11 +20,11 @@ export const metadata: Metadata = {
     template: "%s · PassOn KTR",
   },
   description:
-    "Buy and sell spare train, bus, movie and event passes around Kattankulathur. Post in a minute, contact the seller on WhatsApp, meet safely on campus.",
+    "Buy and sell spare train and bus tickets on Kerala ↔ Chennai routes, plus movie and event passes around Kattankulathur. Post in a minute, contact the seller on WhatsApp, meet safely.",
   applicationName: "PassOn KTR",
   openGraph: {
     title: "PassOn KTR",
-    description: "The spare-ticket noticeboard for students around Kattankulathur, Chennai.",
+    description: "The spare-ticket noticeboard for students on Kerala ↔ Chennai routes and around Kattankulathur.",
     siteName: "PassOn KTR",
     locale: "en_IN",
     type: "website",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "PassOn KTR",
-    description: "Spare train, bus, movie and event passes, passed on between students around KTR.",
+    description: "Spare train and bus tickets on Kerala ↔ Chennai routes, plus movie and event passes around KTR.",
   },
   appleWebApp: {
     capable: true,

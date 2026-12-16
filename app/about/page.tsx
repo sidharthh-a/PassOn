@@ -4,7 +4,7 @@ import { ArrowRightIcon, ShieldIcon, SparkIcon, TicketIcon } from "@/components/
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Why PassOn KTR exists and how the noticeboard works.",
+  description: "Why PassOn KTR exists and how the noticeboard works for Kerala ↔ Chennai routes and around KTR.",
 };
 
 export default function AboutPage() {

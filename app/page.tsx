@@ -19,7 +19,7 @@ const STEPS = [
   },
   {
     title: "Someone browsing nearby finds it",
-    body: "Students filter by train, bus, movie or fest, plus the exact date they are travelling.",
+    body: "Students filter by train, bus, movie or fest, plus the route and the exact date they are travelling.",
   },
   {
     title: "They tap Contact seller",
@@ -36,7 +36,7 @@ export default function HomePage() {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
               <span className="size-1.5 rounded-full bg-ink" aria-hidden />
-              Around Kattankulathur, Chennai
+              Kerala ↔ Chennai · around Kattankulathur
             </p>
 
             <h1 className="mt-6 text-[2.4rem] leading-[1.02] font-semibold tracking-[-0.03em] sm:text-5xl md:text-[3.6rem]">
@@ -44,8 +44,9 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">
-              Train seats, bus seats, movie shows and fest passes that would otherwise go waste — passed
-              on between students around KTR. No middlemen, no booking fees.
+              Spare train and bus seats on Kerala ↔ Chennai routes, plus movie shows and fest passes around
+              Kattankulathur — passed on between students. Any city or state works. No middlemen, no booking
+              fees.
             </p>
 
             <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
@@ -70,7 +71,7 @@ export default function HomePage() {
               </span>
             </div>
 
-            <p className="mt-7 text-xl leading-snug font-medium">Bus seat, KTR to Koyambedu</p>
+            <p className="mt-7 text-xl leading-snug font-medium">Bus seat, Ernakulam to Chennai (Koyambedu)</p>
             <p className="mt-2 flex items-center gap-2 text-sm text-muted">
               <ClockIcon className="size-4" aria-hidden />
               Tomorrow · 9:20 pm
@@ -78,7 +79,7 @@ export default function HomePage() {
 
             <div className="mt-6 flex items-end justify-between gap-3 border-t border-line pt-4">
               <span className="eyebrow">Asking</span>
-              <span className="text-2xl font-medium tabular-nums">₹150</span>
+              <span className="text-2xl font-medium tabular-nums">₹500</span>
             </div>
 
             <p className="mt-5 flex items-start gap-2 rounded-2xl bg-surface px-3 py-2.5 text-xs leading-relaxed text-muted">

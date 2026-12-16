@@ -5,7 +5,7 @@ import type { Category } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Safety tips",
-  description: "How to buy and sell spare tickets around Kattankulathur without getting scammed.",
+  description: "How to buy and sell spare train, bus, movie and event tickets without getting scammed.",
 };
 
 const RULES = [

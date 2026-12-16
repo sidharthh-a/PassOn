@@ -6,10 +6,19 @@ import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/listings";
 import { CATEGORIES, type Category, type Listing } from "@/lib/types";
 import { CATEGORY_META, toDateTimeLocalValue } from "@/lib/format";
+import { POPULAR_ROUTES, placesFor, splitRoute, usesFromTo } from "@/lib/routes";
 import { readListingForm, validateListingInput, type FieldErrors } from "@/lib/validation";
 import { CategoryIcon } from "./category-icon";
 
 const initialState: ActionState = {};
+
+function SwapIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
+    </svg>
+  );
+}
 
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -41,6 +50,10 @@ export function ListingForm({
   const [state, formAction] = useActionState(action, initialState);
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const [category, setCategory] = useState<Category>(listing?.category ?? "train");
+  const initialRoute = listing ? splitRoute(listing.route) : null;
+  const [from, setFrom] = useState(initialRoute?.from ?? "");
+  const [to, setTo] = useState(initialRoute?.to ?? "");
+  const fromTo = usesFromTo(category);
 
   const errors = { ...state.fieldErrors, ...clientErrors };
 
@@ -55,7 +68,11 @@ export function ListingForm({
           event.preventDefault();
           setClientErrors(result.errors);
           const firstKey = Object.keys(result.errors)[0];
-          form.querySelector<HTMLElement>(`[name="${firstKey}"]`)?.focus();
+          const target =
+            firstKey === "route" && usesFromTo(category)
+              ? form.querySelector<HTMLElement>(`[name="${from.trim() ? "to" : "from"}"]`)
+              : form.querySelector<HTMLElement>(`[name="${firstKey}"]`);
+          target?.focus();
           return;
         }
         setClientErrors({});
@@ -116,27 +133,120 @@ export function ListingForm({
         <FieldError id="title-error" message={errors.title} />
       </div>
 
-      <div>
-        <label htmlFor="route" className="label">
-          Route or venue
-        </label>
-        <input
-          id="route"
-          name="route"
-          type="text"
-          required
-          maxLength={160}
-          defaultValue={listing?.route ?? ""}
-          placeholder={category === "movie" ? "PVR Grand Galada, Chennai" : "Kattankulathur (KTR) → Egmore"}
-          aria-invalid={Boolean(errors.route)}
-          aria-describedby={errors.route ? "route-error" : "route-hint"}
-          className="input"
-        />
-        <p id="route-hint" className="hint">
-          Be specific — students filter by the places they actually travel.
-        </p>
-        <FieldError id="route-error" message={errors.route} />
-      </div>
+      {fromTo ? (
+        <fieldset className="space-y-3">
+          <legend className="label">Route</legend>
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <label htmlFor="from" className="label text-xs text-muted">
+                From
+              </label>
+              <input
+                id="from"
+                name="from"
+                type="text"
+                required
+                autoComplete="off"
+                list="route-from-places"
+                maxLength={80}
+                value={from}
+                onChange={(event) => setFrom(event.target.value)}
+                placeholder={category === "train" ? "Ernakulam Jn" : "Ernakulam (Vyttila)"}
+                aria-invalid={Boolean(errors.route)}
+                aria-describedby={errors.route ? "route-error" : "route-hint"}
+                className="input"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setFrom(to);
+                setTo(from);
+              }}
+              aria-label="Swap From and To"
+              title="Swap From and To"
+              className="icon-btn mb-0.5 shrink-0"
+            >
+              <SwapIcon className="size-4" aria-hidden />
+            </button>
+            <div className="min-w-0 flex-1">
+              <label htmlFor="to" className="label text-xs text-muted">
+                To
+              </label>
+              <input
+                id="to"
+                name="to"
+                type="text"
+                required
+                autoComplete="off"
+                list="route-to-places"
+                maxLength={80}
+                value={to}
+                onChange={(event) => setTo(event.target.value)}
+                placeholder={category === "train" ? "Chennai Central" : "Koyambedu (CMBT)"}
+                aria-invalid={Boolean(errors.route)}
+                aria-describedby={errors.route ? "route-error" : "route-hint"}
+                className="input"
+              />
+            </div>
+          </div>
+          <datalist id="route-from-places">
+            {placesFor(category).map((place) => (
+              <option key={place} value={place} />
+            ))}
+          </datalist>
+          <datalist id="route-to-places">
+            {placesFor(category).map((place) => (
+              <option key={place} value={place} />
+            ))}
+          </datalist>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-muted">Popular:</span>
+            {POPULAR_ROUTES[category].map((pair) => (
+              <button
+                key={`${pair.from}-${pair.to}`}
+                type="button"
+                onClick={() => {
+                  setFrom(pair.from);
+                  setTo(pair.to);
+                }}
+                className="chip min-h-10 px-3 text-xs"
+              >
+                {pair.from} → {pair.to}
+              </button>
+            ))}
+          </div>
+
+          <p id="route-hint" className="hint">
+            Any city or station in India works — type it or pick a suggestion. Use the swap button to reverse
+            the route.
+          </p>
+          <FieldError id="route-error" message={errors.route} />
+        </fieldset>
+      ) : (
+        <div>
+          <label htmlFor="route" className="label">
+            Venue
+          </label>
+          <input
+            id="route"
+            name="route"
+            type="text"
+            required
+            maxLength={160}
+            defaultValue={listing?.route ?? ""}
+            placeholder={category === "movie" ? "PVR Grand Galada, Chennai" : "VIT Chennai campus, Vandalur Road"}
+            aria-invalid={Boolean(errors.route)}
+            aria-describedby={errors.route ? "route-error" : "route-hint"}
+            className="input"
+          />
+          <p id="route-hint" className="hint">
+            Be specific — students filter by the places they actually go to.
+          </p>
+          <FieldError id="route-error" message={errors.route} />
+        </div>
+      )}
 
       <div>
         <label htmlFor="eventAt" className="label">

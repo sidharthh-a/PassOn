@@ -17,6 +17,8 @@ type DayChip = { value: string; weekday: string; day: string };
 export function BrowseFilters({
   category,
   q,
+  from,
+  to,
   date,
   sort,
   resultCount,
@@ -24,6 +26,8 @@ export function BrowseFilters({
 }: {
   category: Category | "all";
   q: string;
+  from: string;
+  to: string;
   date: string;
   sort: "soonest" | "newest" | "cheapest";
   resultCount: number;
@@ -32,6 +36,8 @@ export function BrowseFilters({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [term, setTerm] = useState(q);
+  const [fromTerm, setFromTerm] = useState(from);
+  const [toTerm, setToTerm] = useState(to);
   const [isPending, startTransition] = useTransition();
 
   function update(changes: Record<string, string | null>) {
@@ -44,7 +50,7 @@ export function BrowseFilters({
     startTransition(() => router.push(query ? `/browse?${query}` : "/browse"));
   }
 
-  const hasFilters = Boolean(q || date) || category !== "all";
+  const hasFilters = Boolean(q || from || to || date) || category !== "all";
 
   return (
     <div className="space-y-4">
@@ -77,6 +83,64 @@ export function BrowseFilters({
         </div>
         <button type="submit" className="btn-primary min-h-12 shrink-0 px-5">
           Search
+        </button>
+      </form>
+
+      <form
+        role="search"
+        aria-label="Filter by route"
+        onSubmit={(event) => {
+          event.preventDefault();
+          update({ from: fromTerm.trim() || null, to: toTerm.trim() || null });
+        }}
+        className="flex flex-wrap items-end gap-2"
+      >
+        <div className="min-w-0 flex-1 basis-32">
+          <label htmlFor="feed-from" className="label text-xs text-muted">
+            From
+          </label>
+          <input
+            id="feed-from"
+            name="from"
+            type="text"
+            value={fromTerm}
+            onChange={(event) => setFromTerm(event.target.value)}
+            placeholder="Any city or station"
+            className="input"
+            autoComplete="off"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setFromTerm(toTerm);
+            setToTerm(fromTerm);
+          }}
+          aria-label="Swap From and To"
+          title="Swap From and To"
+          className="icon-btn shrink-0"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden>
+            <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
+          </svg>
+        </button>
+        <div className="min-w-0 flex-1 basis-32">
+          <label htmlFor="feed-to" className="label text-xs text-muted">
+            To
+          </label>
+          <input
+            id="feed-to"
+            name="to"
+            type="text"
+            value={toTerm}
+            onChange={(event) => setToTerm(event.target.value)}
+            placeholder="Any city or station"
+            className="input"
+            autoComplete="off"
+          />
+        </div>
+        <button type="submit" className="btn-secondary min-h-12 shrink-0 px-4 text-xs">
+          Apply route
         </button>
       </form>
 

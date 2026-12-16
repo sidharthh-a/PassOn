@@ -38,6 +38,9 @@ function escapeSearch(term: string): string {
 
 export interface FeedFilters {
   q?: string;
+  /** Free-text city or station, matched anywhere in the route. */
+  from?: string;
+  to?: string;
   category?: Category | "all";
   /** ISO date (YYYY-MM-DD) in IST; listings on that calendar day only. */
   date?: string;
@@ -79,6 +82,11 @@ export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
   if (search) {
     query = query.or(`title.ilike.%${search}%,route.ilike.%${search}%,note.ilike.%${search}%`);
   }
+
+  const routeFrom = filters.from ? escapeSearch(filters.from) : "";
+  if (routeFrom) query = query.ilike("route", `%${routeFrom}%`);
+  const routeTo = filters.to ? escapeSearch(filters.to) : "";
+  if (routeTo) query = query.ilike("route", `%${routeTo}%`);
 
   if (filters.date && /^\d{4}-\d{2}-\d{2}$/.test(filters.date)) {
     const start = new Date(`${filters.date}T00:00:00+05:30`);
