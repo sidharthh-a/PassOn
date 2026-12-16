@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { timed } from "@/lib/perf";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
 import { SESSION_MAX_AGE_SECONDS, authCookieOptions } from "./cookies";
 
@@ -63,7 +64,7 @@ export const getCurrentUser = cache(async () => {
   const supabase = await createServerSupabase();
   if (!supabase) return null;
   try {
-    const { data } = await supabase.auth.getUser();
+    const { data } = await timed("auth.getUser", () => supabase.auth.getUser());
     return data.user ?? null;
   } catch {
     return null;

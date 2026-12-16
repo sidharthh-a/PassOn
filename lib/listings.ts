@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { timed } from "@/lib/perf";
 import { splitRoute } from "./routes";
 import { createPublicSupabase, createServerSupabase } from "./supabase/server";
 import type { AdminListingRow, Category, Listing, MyProfile, ReportRow, SellerSummary } from "./types";
@@ -111,7 +112,7 @@ export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
   const from = (page - 1) * pageSize;
 
   // One extra row tells us whether a next page exists.
-  const { data, error, count } = await query.range(from, from + pageSize);
+  const { data, error, count } = await timed("db.getFeed", () => query.range(from, from + pageSize));
 
   if (error) {
     return { listings: [], configured: true, error: error.message, hasMore: false, total: null };
@@ -150,13 +151,15 @@ export const getRouteSuggestions = unstable_cache(
     const supabase = createPublicSupabase();
     if (!supabase) return [];
     try {
-      const { data, error } = await supabase
-        .from("listings")
-        .select("route")
-        .eq("status", "active")
-        .gte("event_at", new Date().toISOString())
-        .order("event_at", { ascending: true })
-        .limit(500);
+      const { data, error } = await timed("db.routeSuggestions", () =>
+        supabase
+          .from("listings")
+          .select("route")
+          .eq("status", "active")
+          .gte("event_at", new Date().toISOString())
+          .order("event_at", { ascending: true })
+          .limit(500),
+      );
       if (error || !data) return [];
 
       const seen = new Set<string>();
@@ -197,7 +200,9 @@ export async function getListingById(id: string): Promise<Listing | null> {
   if (!supabase) return null;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
 
-  const { data, error } = await supabase.from("listings").select(LISTING_COLUMNS).eq("id", id).maybeSingle();
+  const { data, error } = await timed("db.getListingById", () =>
+    supabase.from("listings").select(LISTING_COLUMNS).eq("id", id).maybeSingle(),
+  );
   if (error || !data) return null;
   return mapListing(data as unknown as RawListing);
 }
@@ -205,17 +210,19 @@ export async function getListingById(id: string): Promise<Listing | null> {
 export async function getMyListings(): Promise<Listing[]> {
   const supabase = await createServerSupabase();
   if (!supabase) return [];
-  const { data: userData } = await supabase.auth.getUser();
+  const { data: userData } = await timed("auth.getUser", () => supabase.auth.getUser());
   if (!userData.user) return [];
 
-  const { data, error } = await supabase
-    .from("listings")
-    .select(LISTING_COLUMNS)
-    .eq("seller_id", userData.user.id)
-    .order("created_at", { ascending: false })
-    // A seller can post 5 a day, so 100 covers months of history and keeps the
-    // dashboard payload bounded.
-    .limit(100);
+  const { data, error } = await timed("db.getMyListings", () =>
+    supabase
+      .from("listings")
+      .select(LISTING_COLUMNS)
+      .eq("seller_id", userData.user.id)
+      .order("created_at", { ascending: false })
+      // A seller can post 5 a day, so 100 covers months of history and keeps the
+      // dashboard payload bounded.
+      .limit(100),
+  );
 
   if (error || !data) return [];
   return (data as unknown as RawListing[]).map(mapListing);
@@ -226,7 +233,7 @@ async function readRpc<T>(fn: string, args?: Record<string, unknown>): Promise<T
   const supabase = await createServerSupabase();
   if (!supabase) return null;
   try {
-    const { data, error } = await supabase.rpc(fn, args);
+    const { data, error } = await timed(`rpc.${fn}`, () => supabase.rpc(fn, args));
     return error || data == null ? null : (data as T);
   } catch {
     return null;

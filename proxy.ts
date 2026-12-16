@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
+import { timed } from "@/lib/perf";
 import { SESSION_MAX_AGE_SECONDS, authCookieOptions } from "@/lib/supabase/cookies";
 
 /**
@@ -45,7 +46,7 @@ export default async function proxy(request: NextRequest) {
   });
 
   try {
-    await supabase.auth.getUser();
+    await timed("proxy.getUser", () => supabase.auth.getUser());
   } catch {
     // Ignore network hiccups — the page-level auth checks still apply.
   }

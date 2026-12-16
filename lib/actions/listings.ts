@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { timed } from "@/lib/perf";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
   MAX_LISTINGS_PER_DAY,
@@ -53,7 +54,7 @@ function friendlyDbError(message: string): string {
 async function requireSeller() {
   const supabase = await createServerSupabase();
   if (!supabase) return { supabase: null, user: null, error: NOT_CONFIGURED };
-  const { data } = await supabase.auth.getUser();
+  const { data } = await timed("action.getUser", () => supabase.auth.getUser());
   if (!data.user) return { supabase, user: null, error: "Please sign in to continue." };
   return { supabase, user: data.user, error: null };
 }

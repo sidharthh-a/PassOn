@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import type { AuthError } from "@supabase/supabase-js";
+import { timed } from "@/lib/perf";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/supabase/config";
 import { safeNextPath } from "@/lib/auth/next";
@@ -109,7 +110,7 @@ export async function attemptPasswordAuth(formData: FormData): Promise<FlowResul
   if (!supabase) return { state: { error: "Sign-in needs Supabase to be configured." } };
 
   if (mode === "signup") {
-    const { data, error } = await supabase.auth.signUp({ email: email!, password });
+    const { data, error } = await timed("auth.signUp", () => supabase.auth.signUp({ email: email!, password }));
     if (error) {
       const code = authProblem(error);
       if (code === "user_already_exists" || code === "email_exists") {
@@ -132,7 +133,9 @@ export async function attemptPasswordAuth(formData: FormData): Promise<FlowResul
     return { state: {}, redirectTo: next };
   }
 
-  const { error } = await supabase.auth.signInWithPassword({ email: email!, password });
+  const { error } = await timed("auth.signInWithPassword", () =>
+    supabase.auth.signInWithPassword({ email: email!, password }),
+  );
   if (error) {
     const code = authProblem(error);
     if (code === "invalid_credentials" || error.status === 400) {

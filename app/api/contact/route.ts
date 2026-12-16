@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isUuid } from "@/lib/validation";
 import { rateLimit, rateLimitMessage } from "@/lib/rate-limit";
 import { rateLimitResponse } from "@/lib/rate-limit/http";
+import { timed } from "@/lib/perf";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -26,18 +27,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "That listing could not be found." }, { status: 400 });
   }
 
-  const { data: userData } = await supabase.auth.getUser();
+  const { data: userData } = await timed("contact.getUser", () => supabase.auth.getUser());
   if (!userData.user) {
     return NextResponse.json({ error: "Please sign in to contact the seller." }, { status: 401 });
   }
 
   // One account must not be able to walk the board and collect numbers.
-  const attempt = await rateLimit("contact-seller", userData.user.id, 30, 3600, { failClosed: true });
+  const attempt = await timed("contact.rateLimit", () =>
+    rateLimit("contact-seller", userData.user.id, 30, 3600, { failClosed: true }),
+  );
   if (!attempt.ok) {
     return rateLimitResponse(rateLimitMessage(attempt), attempt.retryAfterSeconds);
   }
 
-  const { data, error } = await supabase.rpc("get_seller_contact", { p_listing_id: listingId });
+  const { data, error } = await timed("contact.rpc", () =>
+    supabase.rpc("get_seller_contact", { p_listing_id: listingId }),
+  );
   if (error) {
     // 42501 is the function's "Login required" errcode.
     if (error.code === "42501") {
