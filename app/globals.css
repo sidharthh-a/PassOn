@@ -14,8 +14,8 @@
   --surface-2: #f0f0f2;
   --line: #e5e5e8;
   --ink: #111111;
-  --muted: #6b6b72;
-  --placeholder: #77777f;
+  --muted: #5f5f66;
+  --placeholder: #6b6b72;
   --solid: #111111;
   --solid-ink: #ffffff;
   --lavender: #e9e1ff;
@@ -28,6 +28,15 @@
   --danger: #b42318;
   --danger-soft: #fdeceb;
   color-scheme: light;
+
+  /* Shared spacing and shape tokens. */
+  --radius-card: 1.5rem;
+  --radius-panel: 1rem;
+  --page-top: 3rem;
+  --page-bottom: 4rem;
+  --nav-h: 4.5rem;
+  --nav-gap: 0.75rem;
+  --nav-space: calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom, 0px));
 }
 
 .dark {
@@ -110,8 +119,14 @@
     @apply mx-auto w-full max-w-5xl px-5 sm:px-6;
   }
 
+  .page-pad {
+    padding-top: var(--page-top);
+    padding-bottom: var(--page-bottom);
+  }
+
   .card {
-    @apply rounded-3xl border border-line bg-card;
+    @apply border border-line bg-card;
+    border-radius: var(--radius-card);
   }
 
   .card-hover {
@@ -123,7 +138,7 @@
   .btn-secondary,
   .btn-ghost,
   .btn-danger {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex h-12 min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
 
   .btn-primary {
@@ -135,11 +150,11 @@
   }
 
   .btn-ghost {
-    @apply min-h-11 px-3 text-muted hover:text-ink;
+    @apply px-3 text-muted hover:text-ink;
   }
 
   .btn-danger {
-    @apply min-h-11 border border-danger/40 px-4 text-danger hover:bg-danger-soft;
+    @apply border border-danger/40 px-4 text-danger hover:bg-danger-soft;
   }
 
   .icon-btn {
@@ -148,11 +163,11 @@
 
   /* Fields ----------------------------------------------------------------- */
   .input {
-    @apply block min-h-12 w-full rounded-full border border-line bg-card px-5 py-2.5 text-base text-ink placeholder:text-placeholder focus:border-ink focus:ring-2 focus:ring-ink/10 focus:outline-none;
+    @apply block h-12 min-h-12 w-full rounded-full border border-line bg-card px-5 py-2.5 text-base text-ink placeholder:text-placeholder focus:border-ink focus:ring-2 focus:ring-ink/10 focus:outline-none;
   }
 
   .input-area {
-    @apply min-h-28 rounded-3xl py-3;
+    @apply h-auto min-h-28 rounded-3xl py-3;
   }
 
   .label {
@@ -185,7 +200,7 @@
 
   /* Pills, tags, chips ----------------------------------------------------- */
   .chip {
-    @apply inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm text-muted transition hover:text-ink;
+    @apply inline-flex h-11 min-h-11 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm text-muted transition hover:text-ink;
   }
 
   .chip-active {

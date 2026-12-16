@@ -26,10 +26,10 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Mobile"
-      className="fixed inset-x-0 bottom-0 z-40 md:hidden"
-      style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.5rem)" }}
+      className="fixed inset-x-0 bottom-0 z-40 px-3 md:hidden"
+      style={{ paddingBottom: "calc(var(--nav-gap) + env(safe-area-inset-bottom, 0px))" }}
     >
-      <ul className="mx-auto mb-1 flex max-w-md items-stretch justify-between gap-1 rounded-full border border-line bg-card/95 px-2 py-1.5 shadow-soft backdrop-blur">
+      <ul className="mx-auto flex h-[var(--nav-h)] max-w-md items-stretch justify-between gap-1 rounded-full border border-line bg-card/95 px-2 py-1.5 shadow-soft backdrop-blur">
         {ITEMS.map(({ href, label, Icon }) => {
           const active = isActive(pathname, href);
           return (
@@ -60,7 +60,7 @@ export function BottomNav() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-line pb-28 md:pb-0">
+    <footer className="mt-16 border-t border-line pb-[var(--nav-space)] md:pb-0">
       <div className="shell grid gap-8 py-10 sm:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
@@ -74,14 +74,14 @@ export function SiteFooter() {
         </div>
         <div>
           <h2 className="eyebrow">Explore</h2>
-          <ul className="mt-3 space-y-2 text-xs">
+          <ul className="mt-1 text-xs">
             {[
               ["Browse passes", "/browse"],
               ["Post a pass", "/dashboard/new"],
               ["Safety tips", "/safety"],
             ].map(([label, href]) => (
               <li key={href}>
-                <Link href={href} className="text-muted transition hover:text-ink">
+                <Link href={href} className="flex min-h-11 items-center text-muted transition hover:text-ink">
                   {label}
                 </Link>
               </li>
@@ -90,14 +90,14 @@ export function SiteFooter() {
         </div>
         <div>
           <h2 className="eyebrow">The fine print</h2>
-          <ul className="mt-3 space-y-2 text-xs">
+          <ul className="mt-1 text-xs">
             {[
               ["About", "/about"],
               ["Terms", "/terms"],
               ["Privacy", "/privacy"],
             ].map(([label, href]) => (
               <li key={href}>
-                <Link href={href} className="text-muted transition hover:text-ink">
+                <Link href={href} className="flex min-h-11 items-center text-muted transition hover:text-ink">
                   {label}
                 </Link>
               </li>

@@ -12,7 +12,8 @@ type DayChip = { value: string; weekday: string; day: string };
 
 /**
  * All filters live in the URL so results can be shared and the back button works.
- * Category tabs and day chips are plain links/buttons, so they stay usable without JavaScript.
+ * Search, From and To share one form and one submit. Category tabs and day chips
+ * are links/buttons, so they stay usable without JavaScript.
  */
 export function BrowseFilters({
   category,
@@ -23,6 +24,7 @@ export function BrowseFilters({
   sort,
   resultCount,
   days,
+  placeSuggestions,
 }: {
   category: Category | "all";
   q: string;
@@ -32,6 +34,7 @@ export function BrowseFilters({
   sort: "soonest" | "newest" | "cheapest";
   resultCount: number;
   days: DayChip[];
+  placeSuggestions: string[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -46,6 +49,7 @@ export function BrowseFilters({
       if (!value) params.delete(key);
       else params.set(key, value);
     }
+    params.delete("page");
     const query = params.toString();
     startTransition(() => router.push(query ? `/browse?${query}` : "/browse"));
   }
@@ -56,17 +60,19 @@ export function BrowseFilters({
     <div className="space-y-4">
       <form
         role="search"
+        aria-label="Search and filter passes"
         onSubmit={(event) => {
           event.preventDefault();
-          update({ q: term.trim() || null });
+          update({
+            q: term.trim() || null,
+            from: fromTerm.trim() || null,
+            to: toTerm.trim() || null,
+          });
         }}
-        className="flex gap-2"
+        className="space-y-3"
       >
-        <div className="min-w-0 flex-1">
-          <label htmlFor="feed-search" className="label text-xs text-muted">
-            Search
-          </label>
-          <div className="relative">
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
             <SearchIcon
               className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted"
               aria-hidden
@@ -75,136 +81,141 @@ export function BrowseFilters({
               id="feed-search"
               name="q"
               type="search"
+              aria-label="Search passes"
               value={term}
               onChange={(event) => setTerm(event.target.value)}
-              placeholder="Search by city, route or event"
+              placeholder="Search passes"
               className="input pl-11"
               autoComplete="off"
               enterKeyHint="search"
             />
           </div>
+          <button type="submit" className="btn-primary shrink-0 px-5">
+            Search
+          </button>
         </div>
-        <button type="submit" className="btn-primary min-h-12 shrink-0 px-5">
-          Search
-        </button>
-      </form>
 
-      <form
-        role="search"
-        aria-label="Filter by route"
-        onSubmit={(event) => {
-          event.preventDefault();
-          update({ from: fromTerm.trim() || null, to: toTerm.trim() || null });
-        }}
-        className="flex flex-wrap items-end gap-2"
-      >
-        <div className="min-w-0 flex-1 basis-32">
-          <label htmlFor="feed-from" className="label text-xs text-muted">
-            From
-          </label>
+        <div className="flex items-center gap-2">
           <input
             id="feed-from"
             name="from"
             type="text"
+            aria-label="From"
             value={fromTerm}
             onChange={(event) => setFromTerm(event.target.value)}
-            placeholder="Any city or station"
-            className="input"
+            placeholder="From"
+            list="browse-from-places"
+            className="input min-w-0 flex-1"
             autoComplete="off"
           />
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setFromTerm(toTerm);
-            setToTerm(fromTerm);
-          }}
-          aria-label="Swap From and To"
-          title="Swap From and To"
-          className="icon-btn shrink-0"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden>
-            <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
-          </svg>
-        </button>
-        <div className="min-w-0 flex-1 basis-32">
-          <label htmlFor="feed-to" className="label text-xs text-muted">
-            To
-          </label>
+          <button
+            type="button"
+            onClick={() => {
+              setFromTerm(toTerm);
+              setToTerm(fromTerm);
+            }}
+            aria-label="Swap From and To"
+            title="Swap From and To"
+            className="icon-btn size-12 shrink-0"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden>
+              <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
+            </svg>
+          </button>
           <input
             id="feed-to"
             name="to"
             type="text"
+            aria-label="To"
             value={toTerm}
             onChange={(event) => setToTerm(event.target.value)}
-            placeholder="Any city or station"
-            className="input"
+            placeholder="To"
+            list="browse-to-places"
+            className="input min-w-0 flex-1"
             autoComplete="off"
           />
+          <datalist id="browse-from-places">
+            {placeSuggestions.map((place) => (
+              <option key={place} value={place} />
+            ))}
+          </datalist>
+          <datalist id="browse-to-places">
+            {placeSuggestions.map((place) => (
+              <option key={place} value={place} />
+            ))}
+          </datalist>
         </div>
-        <button type="submit" className="btn-secondary min-h-12 shrink-0 px-4 text-xs">
-          Apply route
-        </button>
       </form>
 
-      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="tablist" aria-label="Category">
-        <Link
-          href="/browse"
-          role="tab"
-          aria-selected={category === "all"}
-          scroll={false}
-          className={`chip shrink-0 ${category === "all" ? "chip-active" : ""}`}
-        >
-          All
-        </Link>
-        {CATEGORIES.map((item) => {
-          const params = new URLSearchParams(searchParams.toString());
-          params.set("category", item);
-          return (
-            <Link
-              key={item}
-              href={`/browse${params.toString() ? `?${params.toString()}` : ""}`}
-              role="tab"
-              aria-selected={category === item}
-              scroll={false}
-              className={`chip shrink-0 ${category === item ? "chip-active" : ""}`}
-            >
-              <CategoryIcon category={item} className="size-4" />
-              {CATEGORY_META[item].label}
-            </Link>
-          );
-        })}
-      </div>
-
-      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="group" aria-label="Date">
-        <button
-          type="button"
-          onClick={() => update({ date: null })}
-          aria-pressed={!date}
-          className={`chip shrink-0 ${!date ? "chip-active" : ""}`}
-        >
-          Any day
-        </button>
-        {days.map((day) => (
-          <button
-            key={day.value}
-            type="button"
-            onClick={() => update({ date: date === day.value ? null : day.value })}
-            aria-pressed={date === day.value}
-            className={`flex min-w-14 shrink-0 flex-col items-center gap-0.5 rounded-full border px-3 py-1.5 text-[11px] transition ${
-              date === day.value
-                ? "border-ink bg-solid text-solid-ink"
-                : "border-line text-muted hover:text-ink"
-            }`}
+      <div className="relative -mx-5">
+        <div className="flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="tablist" aria-label="Category">
+          <Link
+            href="/browse"
+            role="tab"
+            aria-selected={category === "all"}
+            scroll={false}
+            className={`chip shrink-0 ${category === "all" ? "chip-active" : ""}`}
           >
-            <span className="tracking-[0.08em]">{day.weekday}</span>
-            <span className="text-sm font-medium tabular-nums">{day.day}</span>
-          </button>
-        ))}
+            All
+          </Link>
+          {CATEGORIES.map((item) => {
+            const params = new URLSearchParams(searchParams.toString());
+            params.set("category", item);
+            params.delete("page");
+            return (
+              <Link
+                key={item}
+                href={`/browse${params.toString() ? `?${params.toString()}` : ""}`}
+                role="tab"
+                aria-selected={category === item}
+                scroll={false}
+                className={`chip shrink-0 ${category === item ? "chip-active" : ""}`}
+              >
+                <CategoryIcon category={item} className="size-4" />
+                {CATEGORY_META[item].label}
+              </Link>
+            );
+          })}
+        </div>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-paper to-transparent"
+        />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="relative -mx-5">
+        <div className="flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="group" aria-label="Date">
+          <button
+            type="button"
+            onClick={() => update({ date: null })}
+            aria-pressed={!date}
+            className={`chip shrink-0 ${!date ? "chip-active" : ""}`}
+          >
+            Any day
+          </button>
+          {days.map((day) => (
+            <button
+              key={day.value}
+              type="button"
+              onClick={() => update({ date: date === day.value ? null : day.value })}
+              aria-pressed={date === day.value}
+              className={`chip h-11 shrink-0 flex-col gap-0.5 px-4 py-0 text-[10px] leading-none ${
+                date === day.value ? "chip-active" : ""
+              }`}
+            >
+              <span className="tracking-[0.08em]">{day.weekday}</span>
+              <span className="text-sm leading-none font-medium tabular-nums">{day.day}</span>
+            </button>
+          ))}
+        </div>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-paper to-transparent"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center gap-2">
           <label htmlFor="feed-sort" className="text-xs text-muted">
             Sort
           </label>
@@ -222,12 +233,15 @@ export function BrowseFilters({
             <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-muted" />
           </div>
           {hasFilters && (
-            <Link href="/browse" className="inline-flex min-h-11 items-center text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink">
+            <Link
+              href="/browse"
+              className="inline-flex min-h-11 items-center px-1 text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink"
+            >
               Clear filters
             </Link>
           )}
         </div>
-        <p className="text-xs text-muted" aria-live="polite">
+        <p className="ml-auto text-xs text-muted" aria-live="polite">
           {isPending ? "Updating…" : `${resultCount} listing${resultCount === 1 ? "" : "s"}`}
         </p>
       </div>

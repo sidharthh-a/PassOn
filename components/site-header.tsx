@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signOutAction } from "@/lib/actions/auth";
-import { CloseIcon, LogOutIcon, MenuIcon, PlusIcon, UserIcon } from "./icons";
+import { CloseIcon, LogOutIcon, MenuIcon, UserIcon } from "./icons";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -12,6 +12,13 @@ const NAV = [
   { href: "/browse", label: "Browse" },
   { href: "/safety", label: "Safety" },
   { href: "/about", label: "About" },
+];
+
+/* Mobile menu only lists links that are not already in the bottom nav. */
+const MORE_NAV = [
+  { href: "/about", label: "About" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
 ];
 
 /* Longest prefixes first so /dashboard/new wins over /dashboard. */
@@ -99,7 +106,7 @@ export function SiteHeader() {
             <ThemeToggle />
             {userEmail ? (
               <>
-                <Link href="/dashboard" className="btn-secondary min-h-10 px-4 text-[13px]">
+                <Link href="/dashboard" className="btn-secondary px-4 text-[13px]">
                   Dashboard
                 </Link>
                 <form action={signOutAction}>
@@ -109,7 +116,7 @@ export function SiteHeader() {
                 </form>
               </>
             ) : (
-              <Link href="/login" className="btn-primary min-h-10 px-5 text-[13px]">
+              <Link href="/login" className="btn-primary px-5 text-[13px]">
                 Sign in
               </Link>
             )}
@@ -157,7 +164,7 @@ export function SiteHeader() {
             className="fixed inset-x-4 top-[68px] z-50 rounded-3xl border border-line bg-card p-3 shadow-soft md:hidden"
           >
             <ul className="space-y-0.5">
-              {NAV.map((item) => (
+              {MORE_NAV.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -167,38 +174,19 @@ export function SiteHeader() {
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link
-                  href="/dashboard/new"
-                  className="flex min-h-11 items-center gap-2 rounded-full px-4 text-sm text-ink transition hover:bg-surface"
-                >
-                  <PlusIcon className="size-4" />
-                  Post a pass
-                </Link>
-              </li>
-              {userEmail && (
-                <li>
-                  <Link
-                    href="/dashboard"
-                    className="flex min-h-11 items-center rounded-full px-4 text-sm text-ink transition hover:bg-surface"
-                  >
-                    Your passes
-                  </Link>
-                </li>
-              )}
             </ul>
 
             <div className="mt-2 flex items-center justify-between gap-2 border-t border-line px-1 pt-3">
               <ThemeToggle />
               {userEmail ? (
                 <form action={signOutAction}>
-                  <button type="submit" className="btn-secondary min-h-10 px-4 text-[13px]">
+                  <button type="submit" className="btn-secondary px-4 text-[13px]">
                     <LogOutIcon className="size-4" />
                     Sign out
                   </button>
                 </form>
               ) : (
-                <Link href="/login" className="btn-primary min-h-10 px-5 text-[13px]">
+                <Link href="/login" className="btn-primary px-5 text-[13px]">
                   Sign in
                 </Link>
               )}

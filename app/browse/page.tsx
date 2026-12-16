@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrowseFilters } from "@/components/browse-filters";
-import { EmptyState } from "@/components/empty-state";
 import { ListingsGrid } from "@/components/listings-grid";
 import { SafetyBanner } from "@/components/safety-banner";
 import { SetupNotice } from "@/components/setup-notice";
 import { CATEGORY_META, upcomingDays } from "@/lib/format";
-import { BROWSE_PAGE_SIZE, getFeed } from "@/lib/listings";
+import { BROWSE_PAGE_SIZE, getFeed, getRouteSuggestions } from "@/lib/listings";
 import { isValidCategory } from "@/lib/validation";
 import type { Category } from "@/lib/types";
 
@@ -58,19 +57,23 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const pageParam = Number.parseInt(first(params.page), 10);
   const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.min(pageParam, 500) : 1;
 
-  const { listings, configured, error, hasMore } = await getFeed({
-    q,
-    from,
-    to,
-    category,
-    date,
-    sort,
-    page,
-    limit: BROWSE_PAGE_SIZE,
-  });
+  const [{ listings, configured, error, hasMore }, placeSuggestions] = await Promise.all([
+    getFeed({
+      q,
+      from,
+      to,
+      category,
+      date,
+      sort,
+      page,
+      limit: BROWSE_PAGE_SIZE,
+    }),
+    getRouteSuggestions(),
+  ]);
+  const filtered = Boolean(q || from || to || date || category !== "all");
 
   return (
-    <div className="shell space-y-6 py-10 pb-16">
+    <div className="shell space-y-6 page-pad">
       <header>
         <h1 className="text-3xl font-semibold tracking-[-0.02em]">Browse passes</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
@@ -95,9 +98,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         sort={sort}
         resultCount={listings.length}
         days={upcomingDays(7)}
+        placeSuggestions={placeSuggestions}
       />
 
-      {(q || from || to || date || category !== "all") && (
+      {filtered && (
         <p className="text-xs text-muted">
           Page {page} · {listings.length} result{listings.length === 1 ? "" : "s"}
           {category !== "all" ? ` in ${CATEGORY_META[category].plural}` : ""}
@@ -110,19 +114,26 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {listings.length > 0 ? (
         <ListingsGrid listings={listings} />
       ) : (
-        <EmptyState
-          title={q || from || to || date || category !== "all" ? "Nothing matches those filters" : "No passes on the board yet"}
-          description={
-            q || from || to || date || category !== "all"
-              ? "Try a broader search, a different date, or clear the filters. New passes are posted every day."
-              : "When students post spare tickets, they show up here. You could be the first one."
-          }
-          action={
-            q || from || to || date || category !== "all"
-              ? { href: "/browse", label: "Clear filters" }
-              : { href: "/dashboard/new", label: "Post a pass" }
-          }
-        />
+        <div className="rounded-3xl border border-line px-5 py-8 text-center">
+          <p className="text-base font-medium">
+            {filtered ? "No passes match these filters" : "No passes on the board yet"}
+          </p>
+          <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted">
+            {filtered
+              ? "Try a broader search, or post a pass yourself."
+              : "When students post spare tickets, they show up here."}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {filtered && (
+              <Link href="/browse" className="btn-primary px-5">
+                Clear filters
+              </Link>
+            )}
+            <Link href="/dashboard/new" className="btn-secondary px-5">
+              Post a pass
+            </Link>
+          </div>
+        </div>
       )}
 
       {(page > 1 || hasMore) && (
