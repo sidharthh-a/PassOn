@@ -57,6 +57,12 @@ export function normalizeWhatsapp(raw: string): string | null {
   return `91${digits}`;
 }
 
+/** 919876543210 -> 9876543210, so the edit form shows the local number next to its fixed +91 prefix. */
+export function whatsappForInput(stored: string): string {
+  const digits = stored.replace(/[^\d]/g, "");
+  return digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+}
+
 /** 9876543210 -> +91 98765 43210 (only ever shown to the seller themselves). */
 export function formatWhatsappForOwner(stored: string): string {
   const digits = stored.replace(/[^\d]/g, "");

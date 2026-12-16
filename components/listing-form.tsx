@@ -354,17 +354,20 @@ export function ListingForm({
       </div>
 
       <div className="border-t border-line pt-5">
-        <p className="mb-4 text-xs leading-relaxed text-muted">
+        <p className="text-xs leading-relaxed text-muted">
           By posting you agree to the{" "}
           <Link href="/terms" className="link">
             terms
           </Link>{" "}
           and confirm you are passing on your own ticket.
         </p>
-        <div className="sticky bottom-24 z-10 md:static">
-          <SubmitButton label={submitLabel} />
-        </div>
       </div>
+      {/* The sticky button and the spacer below it are direct children of the form so the
+          sticky wrapper has room to lift above the fixed mobile nav (a short parent clamps it). */}
+      <div className="sticky bottom-24 z-10 md:static">
+        <SubmitButton label={submitLabel} />
+      </div>
+      <div aria-hidden className="h-24 md:hidden" />
     </form>
   );
 }

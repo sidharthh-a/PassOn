@@ -6,6 +6,7 @@ import { ListingForm } from "@/components/listing-form";
 import { updateListingAction } from "@/lib/actions/listings";
 import { getListingById, getMyListingWhatsapp } from "@/lib/listings";
 import { getCurrentUser } from "@/lib/supabase/server";
+import { whatsappForInput } from "@/lib/validation";
 
 export const metadata: Metadata = { title: "Edit listing" };
 
@@ -38,7 +39,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
         <ListingForm
           action={updateListingAction}
           submitLabel="Save changes"
-          listing={{ ...listing, whatsapp: whatsapp ?? "" }}
+          listing={{ ...listing, whatsapp: whatsapp ? whatsappForInput(whatsapp) : "" }}
         />
       </div>
     </div>
