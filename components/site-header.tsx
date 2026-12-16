@@ -34,9 +34,33 @@ function titleFor(pathname: string): string {
   return hit ? hit[1] : "PassOn KTR";
 }
 
-export function SiteHeader({ userEmail }: { userEmail: string | null }) {
+/**
+ * Signed-in state is fetched after paint from /api/me, so the pages that
+ * render this header never read cookies and can stay static.
+ */
+function useUserEmail(): string | null {
+  const [email, setEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/me", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : { email: null }))
+      .then((data: { email?: string | null }) => {
+        if (alive) setEmail(data.email ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return email;
+}
+
+export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const userEmail = useUserEmail();
   const title = titleFor(pathname);
 
   useEffect(() => {

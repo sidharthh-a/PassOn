@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
@@ -23,6 +23,7 @@ const NOT_CONFIGURED =
 
 /** Refresh every surface that lists passes; the detail page only when it is affected. */
 function refreshListingViews(listingId?: string) {
+  updateTag("listings");
   revalidatePath("/");
   revalidatePath("/browse");
   revalidatePath("/dashboard");

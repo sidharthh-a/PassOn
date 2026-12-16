@@ -1,16 +1,16 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { CategoryIcon } from "@/components/category-icon";
+import { DeletedNotice } from "@/components/deleted-notice";
 import { ArrowRightIcon, CheckIcon, ClockIcon, PlusIcon, ShieldIcon, TicketIcon } from "@/components/icons";
-import { EmptyState } from "@/components/empty-state";
-import { ListingsGrid } from "@/components/listings-grid";
+import { HomeFeed, HomeFeedSkeleton } from "@/components/home-feed";
 import { SafetyBanner } from "@/components/safety-banner";
-import { SetupNotice } from "@/components/setup-notice";
 import { SponsorCard } from "@/components/sponsor-card";
 import { CATEGORY_META } from "@/lib/format";
-import { getFeed, getLiveCount } from "@/lib/listings";
 import { CATEGORIES } from "@/lib/types";
 
-export const dynamic = "force-dynamic";
+// Cached for a minute; listing actions expire the "listings" tag at once.
+export const revalidate = 60;
 
 const STEPS = [
   {
@@ -27,16 +27,7 @@ const STEPS = [
   },
 ];
 
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ deleted?: string }>;
-}) {
-  const [{ listings, configured }, liveTotal] = await Promise.all([getFeed({ limit: 6 }), getLiveCount()]);
-  const { deleted } = await searchParams;
-  // The counter shows the board total, not the six cards fetched above.
-  const liveCount = liveTotal ?? listings.length;
-
+export default function HomePage() {
   return (
     <div className="pb-16">
       {/* ---------------------------------------------------------------- hero */}
@@ -67,28 +58,6 @@ export default async function HomePage({
                 <PlusIcon className="size-4" aria-hidden />
               </Link>
             </div>
-
-            {configured && liveCount > 0 && (
-              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
-                <span className="size-1.5 rounded-full bg-ink" aria-hidden />
-                {liveCount} pass{liveCount === 1 ? "" : "es"} live right now
-              </p>
-            )}
-            {configured && liveCount === 0 && (
-              <Link
-                href="/dashboard/new"
-                className="mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-ink transition hover:border-ink/30"
-              >
-                <PlusIcon className="size-3.5" aria-hidden />
-                No passes live yet — post the first one
-              </Link>
-            )}
-            {!configured && (
-              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
-                <span className="size-1.5 rounded-full bg-ink" aria-hidden />
-                Runs locally in a minute — see the README to connect Supabase
-              </p>
-            )}
           </div>
 
           {/* Sample pass card */}
@@ -121,12 +90,9 @@ export default async function HomePage({
       </section>
 
       <div className="shell space-y-16 pt-12">
-        {deleted && (
-          <p className="notice-success" role="status">
-            Your account and all your listings are deleted. You can make a new account any time.
-          </p>
-        )}
-        {!configured && <SetupNotice />}
+        <Suspense fallback={null}>
+          <DeletedNotice />
+        </Suspense>
 
         {/* ------------------------------------------------------------- categories */}
         <section aria-labelledby="categories-heading">
@@ -162,34 +128,9 @@ export default async function HomePage({
         <SafetyBanner />
 
         {/* ---------------------------------------------------------------- feed */}
-        <section aria-labelledby="soon-heading">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <h2 id="soon-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
-                Leaving soon
-              </h2>
-              <p className="mt-1 text-sm text-muted">Boosted passes first, then whatever is closest.</p>
-            </div>
-            {listings.length > 0 && (
-              <Link href="/browse" className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink">
-                See all
-                <ArrowRightIcon className="size-3.5" aria-hidden />
-              </Link>
-            )}
-          </div>
-
-          <div className="mt-5">
-            {listings.length > 0 ? (
-              <ListingsGrid listings={listings} every={5} />
-            ) : (
-              <EmptyState
-                title="No live passes yet"
-                description="Be the first to post one — a train seat you will not use, or a fest pass you cannot attend. It takes under a minute."
-                action={{ href: "/dashboard/new", label: "Post the first pass" }}
-              />
-            )}
-          </div>
-        </section>
+        <Suspense fallback={<HomeFeedSkeleton />}>
+          <HomeFeed />
+        </Suspense>
 
         <SponsorCard />
 
@@ -221,7 +162,7 @@ export default async function HomePage({
                 PassOn KTR never takes payment and never verifies a ticket. Before you pay anyone, read the{" "}
                 <Link href="/safety" className="link">
                   safety tips
-                </Link>{" "}
+                </Link>
                 — and remember that train tickets cannot be transferred informally.
               </p>
             </div>

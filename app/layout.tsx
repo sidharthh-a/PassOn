@@ -5,7 +5,6 @@ import "./globals.css";
 import { BottomNav, SiteFooter } from "@/components/bottom-nav";
 import { RouteProgress } from "@/components/route-progress";
 import { SiteHeader } from "@/components/site-header";
-import { getCurrentUser } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/supabase/config";
 
 const inter = Inter({
@@ -54,9 +53,7 @@ export const viewport: Viewport = {
 // Applied before first paint so dark mode never flashes.
 const themeScript = `(function(){try{var s=localStorage.getItem("passon-theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.documentElement.classList.add("dark");}catch(e){}})();`;
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = await getCurrentUser();
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
@@ -70,7 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        <SiteHeader userEmail={user?.email ?? null} />
+        <SiteHeader />
         <main id="main" className="flex-1">
           {children}
         </main>

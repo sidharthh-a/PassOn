@@ -1,4 +1,5 @@
-import { createServerSupabase } from "./supabase/server";
+import { unstable_cache } from "next/cache";
+import { createPublicSupabase, createServerSupabase } from "./supabase/server";
 import type { AdminListingRow, Category, Listing, MyProfile, ReportRow, SellerSummary } from "./types";
 import { CATEGORIES } from "./types";
 
@@ -53,17 +54,20 @@ export interface FeedResult {
   error: string | null;
   /** True when another page exists after this one. */
   hasMore: boolean;
+  /** Total rows that match the filters, from the same query. */
+  total: number | null;
 }
 
 export const BROWSE_PAGE_SIZE = 24;
 
 export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
-  const supabase = await createServerSupabase();
-  if (!supabase) return { listings: [], configured: false, error: null, hasMore: false };
+  const supabase = createPublicSupabase();
+  if (!supabase) return { listings: [], configured: false, error: null, hasMore: false, total: null };
 
   let query = supabase
     .from("listings")
-    .select(LISTING_COLUMNS)
+    // One query returns the rows, the page count and the live total.
+    .select(LISTING_COLUMNS, { count: "exact" })
     .eq("status", "active")
     .gte("event_at", new Date().toISOString());
 
@@ -98,10 +102,10 @@ export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
   const from = (page - 1) * pageSize;
 
   // One extra row tells us whether a next page exists.
-  const { data, error } = await query.range(from, from + pageSize);
+  const { data, error, count } = await query.range(from, from + pageSize);
 
   if (error) {
-    return { listings: [], configured: true, error: error.message, hasMore: false };
+    return { listings: [], configured: true, error: error.message, hasMore: false, total: null };
   }
   const rows = (data as unknown as RawListing[]).map(mapListing);
   return {
@@ -109,12 +113,27 @@ export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
     configured: true,
     error: null,
     hasMore: rows.length > pageSize,
+    total: count ?? null,
   };
 }
 
+/**
+ * Home page data: six cards plus the live count, fetched together and cached
+ * for a minute under the "listings" tag. Listing actions expire the tag so a
+ * new post shows at once.
+ */
+export const getHomeData = unstable_cache(
+  async (): Promise<{ listings: Listing[]; configured: boolean; liveTotal: number | null }> => {
+    const feed = await getFeed({ limit: 6 });
+    return { listings: feed.listings, configured: feed.configured, liveTotal: feed.total };
+  },
+  ["home-data"],
+  { revalidate: 60, tags: ["listings"] },
+);
+
 /** True number of live passes, independent of any page size. */
 export async function getLiveCount(): Promise<number | null> {
-  const supabase = await createServerSupabase();
+  const supabase = createPublicSupabase();
   if (!supabase) return null;
 
   const { count, error } = await supabase
@@ -128,7 +147,7 @@ export async function getLiveCount(): Promise<number | null> {
 }
 
 export async function getListingById(id: string): Promise<Listing | null> {
-  const supabase = await createServerSupabase();
+  const supabase = createPublicSupabase();
   if (!supabase) return null;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
 

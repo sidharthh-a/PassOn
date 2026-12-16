@@ -1,14 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
 import { SESSION_MAX_AGE_SECONDS, authCookieOptions } from "./cookies";
 
 /**
  * Server-side Supabase client (Server Components, Server Actions, Route Handlers).
  * Returns null when the project has not been connected to Supabase yet.
+ *
+ * Wrapped in React `cache()` so every call inside one request shares a single
+ * client instead of building a new one per helper call.
  */
-export async function createServerSupabase(): Promise<SupabaseClient | null> {
+export const createServerSupabase = cache(async (): Promise<SupabaseClient | null> => {
   if (!isSupabaseConfigured()) return null;
 
   const cookieStore = await cookies();
@@ -40,10 +44,22 @@ export async function createServerSupabase(): Promise<SupabaseClient | null> {
       },
     },
   });
-}
+});
+
+/**
+ * Cookie-less client for public reads (feed, live count, listing pages).
+ * It never reads cookies, so a page that only needs public data can stay
+ * static or cacheable.
+ */
+export const createPublicSupabase = cache((): SupabaseClient | null => {
+  if (!isSupabaseConfigured()) return null;
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+});
 
 /** Current signed-in user, or null. Never throws when Supabase is unconfigured. */
-export async function getCurrentUser() {
+export const getCurrentUser = cache(async () => {
   const supabase = await createServerSupabase();
   if (!supabase) return null;
   try {
@@ -52,4 +68,4 @@ export async function getCurrentUser() {
   } catch {
     return null;
   }
-}
+});

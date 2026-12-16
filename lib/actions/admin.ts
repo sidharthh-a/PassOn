@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation";
 

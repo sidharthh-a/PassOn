@@ -4,12 +4,16 @@ import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/sup
 import { SESSION_MAX_AGE_SECONDS, authCookieOptions } from "@/lib/supabase/cookies";
 
 /**
- * Refreshes the Supabase auth cookie on navigation so sessions do not
- * silently expire. No-ops when the project is not configured yet.
+ * Refreshes the Supabase auth cookie before it expires. No-ops when the
+ * project is not configured yet.
  *
- * Next.js registers this file as the Node.js proxy. Its matcher entries must
- * not end in `$`: Next.js escapes the whole source into its own anchored
- * regexp, so a trailing `$` becomes a literal dollar sign and no path matches.
+ * It only runs where a session is actually needed (the dashboard and the
+ * sign-in page). Public pages — /, /safety, /browse and the rest — skip
+ * this network round trip, which keeps tab navigation fast.
+ *
+ * Next.js registers this file as the Node.js proxy. Matcher entries must not
+ * end in `$`: Next.js escapes the whole source into its own anchored regexp,
+ * so a trailing `$` becomes a literal dollar sign and no path matches.
  */
 export default async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured()) {
@@ -50,8 +54,5 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    // No trailing `$` here — see the note above the function.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  matcher: ["/dashboard/:path*", "/login"],
 };
