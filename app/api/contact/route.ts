@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   }
 
   const title = (row?.title as string | undefined) ?? "your listing";
-  const message = `Hi! I found your listing "${title}" on PassOn KTR. Is it still available?`;
+  const message = `Hi! I found your listing "${title}" on PassOn. Is it still available?`;
   return NextResponse.json(
     { url: `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}` },
     { headers: { "Cache-Control": "no-store" } },

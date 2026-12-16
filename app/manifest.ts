@@ -2,10 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "PassOn KTR — spare passes around Kattankulathur",
-    short_name: "PassOn KTR",
-    description:
-      "Pass on spare train, bus, movie and event tickets between students around Kattankulathur, Chennai.",
+    name: "PassOn — spare tickets, passed on by students",
+    short_name: "PassOn",
+    description: "A noticeboard for students to pass on spare train, bus, movie and event tickets.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

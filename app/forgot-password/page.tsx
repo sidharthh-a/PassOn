@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
   title: "Forgot password",
-  description: "Ask for a link to set a new password for your PassOn KTR account.",
+  description: "Ask for a link to set a new password for your PassOn account.",
 };
 
 export const dynamic = "force-dynamic";

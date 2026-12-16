@@ -1,5 +1,5 @@
 -- ===========================================================================
--- PassOn KTR — hardening migration
+-- PassOn — hardening migration
 -- Run after supabase/schema.sql and supabase/security.sql. Safe to run again.
 --
 -- Fixes from the security review:

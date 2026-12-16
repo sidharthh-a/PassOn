@@ -65,11 +65,11 @@ export function SiteFooter() {
         <div>
           <div className="flex items-center gap-2.5">
             <Logo size={32} />
-            <span className="text-sm font-semibold">PassOn KTR</span>
+            <span className="text-sm font-semibold">PassOn</span>
           </div>
           <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted">
-            A noticeboard for spare tickets around Kattankulathur. We connect students — the deal itself
-            happens between you and the other person.
+            A noticeboard for students to pass on spare tickets. We connect students — the deal
+            itself happens between you and the other person.
           </p>
         </div>
         <div>
@@ -106,8 +106,8 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="shell flex flex-col gap-2 border-t border-line py-5 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>© {new Date().getFullYear()} PassOn KTR. Made around Kattankulathur, Chennai.</p>
-        <p>PassOn KTR is a noticeboard, not a ticket seller.</p>
+        <p>© {new Date().getFullYear()} PassOn.</p>
+        <p>PassOn is a noticeboard, not a ticket seller.</p>
       </div>
     </footer>
   );

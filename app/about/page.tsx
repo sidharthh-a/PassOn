@@ -4,7 +4,7 @@ import { ArrowRightIcon, ShieldIcon, TicketIcon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Why PassOn KTR exists and how the noticeboard works for Kerala ↔ Chennai routes and around KTR.",
+  description: "Why PassOn exists and how the noticeboard works for students.",
 };
 
 export default function AboutPage() {
@@ -13,12 +13,12 @@ export default function AboutPage() {
       <header>
         <p className="eyebrow">About</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">
-          A noticeboard for spare tickets around KTR
+          A noticeboard for students to pass on spare tickets
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed">
-          Every weekend, someone around Kattankulathur has a train seat they will not use, a bus ticket for the
-          wrong time, or a fest pass for a day they now have a lab. Meanwhile someone else is refreshing a
-          booking page. PassOn KTR is just the board where those two people find each other.
+          Every weekend, someone has a train seat they will not use, a bus ticket for the wrong time, or a
+          fest pass for a day they now have a lab. Meanwhile someone else is refreshing a booking page.
+          PassOn is just the board where those two people find each other.
         </p>
       </header>
 

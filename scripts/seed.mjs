@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PassOn KTR — sample data
+ * PassOn — sample data
  *
  * Creates a handful of demo accounts, profiles and listings so the site has
  * something to show. Safe to run more than once: it reuses existing demo
@@ -67,11 +67,11 @@ function ist(days, hour, minute = 0) {
 }
 
 const PEOPLE = [
-  { key: "admin", email: "moderator@passonktr.test", name: "KTR Moderator", verified: true, admin: true },
-  { key: "arun", email: "arun@passonktr.test", name: "Arun", verified: true, admin: false },
-  { key: "divya", email: "divya@passonktr.test", name: "Divya", verified: false, admin: false },
-  { key: "farhan", email: "farhan@passonktr.test", name: "Farhan", verified: false, admin: false },
-  { key: "meera", email: "meera@passonktr.test", name: "Meera", verified: false, admin: false },
+  { key: "admin", email: "moderator@passon.test", name: "PassOn Moderator", verified: true, admin: true },
+  { key: "arun", email: "arun@passon.test", name: "Arun", verified: true, admin: false },
+  { key: "divya", email: "divya@passon.test", name: "Divya", verified: false, admin: false },
+  { key: "farhan", email: "farhan@passon.test", name: "Farhan", verified: false, admin: false },
+  { key: "meera", email: "meera@passon.test", name: "Meera", verified: false, admin: false },
 ];
 
 async function findUserByEmail(email) {
@@ -266,7 +266,7 @@ async function main() {
   }
 
   console.log(`\nDone. ${inserted.length} listings created.`);
-  console.log("Moderator login: moderator@passonktr.test (password below)");
+  console.log("Moderator login: moderator@passon.test (password below)");
   console.log(`Demo password for all sample accounts: ${DEMO_PASSWORD}`);
   console.log("Promote any real account with:");
   console.log("  update public.profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');\n");

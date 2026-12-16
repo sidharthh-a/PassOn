@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { CATEGORY_META, formatEventDate, formatPrice } from "@/lib/format";
 import { getListingById } from "@/lib/listings";
 
-export const alt = "A spare pass on PassOn KTR";
+export const alt = "A spare pass on PassOn";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -26,8 +26,8 @@ export default async function ListingOpengraphImage({ params }: { params: Promis
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, opacity: 0.6 }}>
-          <span>{listing ? CATEGORY_META[listing.category].label.toUpperCase() : "PASSON KTR"}</span>
-          <span>{listing && listing.status === "sold" ? "SOLD" : "KATTANKULATHUR"}</span>
+          <span>{listing ? CATEGORY_META[listing.category].label.toUpperCase() : "PASSON"}</span>
+          <span>{listing && listing.status === "sold" ? "SOLD" : "SPARE PASS"}</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
@@ -54,7 +54,7 @@ export default async function ListingOpengraphImage({ params }: { params: Promis
           }}
         >
           <span>Contact the seller on WhatsApp · signed-in students only</span>
-          <span>PassOn KTR</span>
+          <span>PassOn</span>
         </div>
       </div>
     ),

@@ -1,5 +1,5 @@
 -- ===========================================================================
--- PassOn KTR — performance migration
+-- PassOn — performance migration
 -- Run once in the Supabase SQL editor. Safe to run again (idempotent).
 -- Not applied automatically by the app.
 --

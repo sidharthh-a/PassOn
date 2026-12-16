@@ -1,8 +1,8 @@
 {
-  "name": "passon-ktr",
+  "name": "passon",
   "version": "1.0.0",
   "private": true,
-  "description": "PassOn KTR - hyper-local ticket resale and connection platform for students around Kattankulathur, Chennai.",
+  "description": "A noticeboard for students to pass on spare train, bus, movie and event tickets.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -54,7 +54,7 @@ export default function SafetyPage() {
           Pass it on without getting burned
         </h1>
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-          PassOn KTR is a noticeboard. We do not hold money, check tickets, or stand between you and the other
+          PassOn is a noticeboard. We do not hold money, check tickets, or stand between you and the other
           person. These rules are short on purpose — read them once before your first deal.
         </p>
       </header>
@@ -106,11 +106,11 @@ export default function SafetyPage() {
         <h2 className="text-lg font-medium">If something goes wrong</h2>
         <p className="text-sm leading-relaxed text-muted">
           Report the listing from its page — moderators see every report. If money was lost, contact your bank
-          or UPI app immediately and file a complaint with the cyber crime helpline (1930). PassOn KTR cannot
+          or UPI app immediately and file a complaint with the cyber crime helpline (1930). PassOn cannot
           recover payments, but we can remove a seller from the board.
         </p>
         <p className="text-sm text-muted">
-          Prices are set by students, not by us. A listing on PassOn KTR is not a{" "}
+          Prices are set by students, not by us. A listing on PassOn is not a{" "}
           <Link href="/terms" className="link">
             guarantee of anything
           </Link>

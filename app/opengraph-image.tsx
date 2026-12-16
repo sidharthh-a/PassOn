@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "PassOn KTR — pass on your spare ticket around Kattankulathur";
+export const alt = "PassOn — pass on your spare ticket";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -30,7 +30,7 @@ export default function OpengraphImage() {
               display: "flex",
             }}
           />
-          Around Kattankulathur, Chennai
+          A noticeboard for students
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: "56px" }}>
@@ -52,7 +52,7 @@ export default function OpengraphImage() {
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 92, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.05 }}>
-              PassOn KTR
+              PassOn
             </div>
             <div style={{ marginTop: 20, fontSize: 34, opacity: 0.75, maxWidth: 760 }}>
               Spare train, bus, movie and event passes, passed on between students.
@@ -62,7 +62,7 @@ export default function OpengraphImage() {
 
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, opacity: 0.55 }}>
           <span>No middlemen. No booking fees.</span>
-          <span>passon-ktr.vercel.app</span>
+          <span>passon</span>
         </div>
       </div>
     ),

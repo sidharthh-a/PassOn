@@ -1,9 +1,9 @@
-# PassOn KTR
+# PassOn
 
-A hyper-local ticket resale and connection platform for college students around
-**Kattankulathur (KTR), Chennai**. Students post spare train, bus, movie and
-event passes; other students find them, filter by date, and contact the seller
-on WhatsApp — without the seller's number ever appearing on the page.
+A noticeboard for students to pass on spare tickets. Students post spare train,
+bus, movie and event passes; other students find them, filter by date, and
+contact the seller on WhatsApp — without the seller's number ever appearing on
+the page.
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS and Supabase.
 
@@ -30,7 +30,7 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS and Supabase.
 - **Monetisation placeholders** — a sponsor card on the home page and
   interleaved in the browse feed. Static HTML only: no ad scripts, no trackers.
 - **Static pages** — About, Terms, Privacy, Safety tips. The terms state that
-  PassOn KTR only connects people, does not verify tickets, and that train
+  PassOn only connects people, does not verify tickets, and that train
   tickets cannot be resold or name-changed informally.
 - **Design** — mobile-first with a bottom navigation bar, big tap targets, dark
   mode, skeleton loaders, empty states and labelled forms.
@@ -113,7 +113,7 @@ sign-in is not switched on yet" and email/password still works.
 4. In **Authentication → URL Configuration**, set **Site URL** to your domain and
    add `<your-domain>/auth/callback` to the redirect allow-list. For example
    `http://localhost:3000/auth/callback` and
-   `https://passon-ktr.vercel.app/auth/callback`.
+   `https://your-domain/auth/callback`.
 
 After Google sends the visitor back, `/auth/callback` swaps the code for a
 session cookie and forwards them to the page they wanted. That destination waits
@@ -139,9 +139,9 @@ site using the email and password form):
 
 | Email | Role |
 | --- | --- |
-| `moderator@passonktr.test` | moderator (can open `/admin`) |
-| `arun@passonktr.test` | verified seller |
-| `divya@passonktr.test`, `farhan@passonktr.test`, `meera@passonktr.test` | sellers |
+| `moderator@passon.test` | moderator (can open `/admin`) |
+| `arun@passon.test` | verified seller |
+| `divya@passon.test`, `farhan@passon.test`, `meera@passon.test` | sellers |
 
 These addresses are not real inboxes, so use the password on the login page.
 
@@ -249,7 +249,7 @@ OS preference, and toggled from the header.
 
 ## Notes and limits
 
-- Payments never happen on PassOn KTR. The platform only connects people, and
+- Payments never happen on PassOn. The platform only connects people, and
   the terms say so plainly.
 - Ticket images, PNRs and ID details are deliberately not collected — the note
   field asks sellers not to post them.

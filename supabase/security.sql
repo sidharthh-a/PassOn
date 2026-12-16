@@ -1,5 +1,5 @@
 -- ===========================================================================
--- PassOn KTR — security addendum
+-- PassOn — security addendum
 -- Run after supabase/schema.sql. Safe to run again.
 --
 --  * rate_limits: a small counter table used by the app when Upstash Redis is

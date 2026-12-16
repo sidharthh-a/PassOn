@@ -190,7 +190,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
       <div className="flex items-center justify-center gap-2 py-2 text-xs text-muted">
         <TicketIcon className="size-4" aria-hidden />
-        PassOn KTR only connects people. It does not sell or verify tickets.
+        PassOn only connects people. It does not sell or verify tickets.
       </div>
     </div>
   );

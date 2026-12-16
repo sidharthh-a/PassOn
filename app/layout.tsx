@@ -16,27 +16,27 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "PassOn KTR — pass on your spare ticket",
-    template: "%s · PassOn KTR",
+    default: "PassOn — pass on your spare ticket",
+    template: "%s · PassOn",
   },
   description:
-    "Buy and sell spare train and bus tickets on Kerala ↔ Chennai routes, plus movie and event passes around Kattankulathur. Post in a minute, contact the seller on WhatsApp, meet safely.",
-  applicationName: "PassOn KTR",
+    "A noticeboard for students to pass on spare train, bus, movie and event tickets. Post in a minute, contact the seller on WhatsApp, meet safely.",
+  applicationName: "PassOn",
   openGraph: {
-    title: "PassOn KTR",
-    description: "The spare-ticket noticeboard for students on Kerala ↔ Chennai routes and around Kattankulathur.",
-    siteName: "PassOn KTR",
+    title: "PassOn",
+    description: "A noticeboard for students to pass on spare tickets.",
+    siteName: "PassOn",
     locale: "en_IN",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "PassOn KTR",
-    description: "Spare train and bus tickets on Kerala ↔ Chennai routes, plus movie and event passes around KTR.",
+    title: "PassOn",
+    description: "Spare train, bus, movie and event passes, passed on between students.",
   },
   appleWebApp: {
     capable: true,
-    title: "PassOn KTR",
+    title: "PassOn",
     statusBarStyle: "default",
   },
 };

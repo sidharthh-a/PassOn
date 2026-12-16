@@ -28,7 +28,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
       >
         <main style={{ maxWidth: "26rem", textAlign: "center" }}>
           <p style={{ fontSize: "12px", letterSpacing: "0.14em", textTransform: "uppercase", opacity: 0.6 }}>
-            PassOn KTR
+            PassOn
           </p>
           <h1 style={{ fontSize: "1.6rem", margin: "12px 0 0", letterSpacing: "-0.02em" }}>
             The site hit a problem

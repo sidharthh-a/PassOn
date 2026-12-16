@@ -8,7 +8,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to PassOn KTR with your email and password, or with Google.",
+  description: "Sign in to PassOn with your email and password, or with Google.",
 };
 
 export const dynamic = "force-dynamic";
@@ -39,7 +39,7 @@ export default async function LoginPage({
       <div className="w-full max-w-sm">
         <div className="mb-7 text-center">
           <Logo size={44} className="mx-auto" />
-          <h1 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">Sign in to PassOn KTR</h1>
+          <h1 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">Sign in to PassOn</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             You need an account to contact a seller, post a pass, or report a listing. Browsing stays open to
             everyone. Your name comes from your email address, and you can change it later.

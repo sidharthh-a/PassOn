@@ -17,7 +17,7 @@ const STEPS = [
     body: "One form: what it is, when it is, what you want for it. Your WhatsApp number stays hidden.",
   },
   {
-    title: "Someone browsing nearby finds it",
+    title: "Someone browsing the board finds it",
     body: "Students filter by train, bus, movie or fest, plus the route and the exact date they are travelling.",
   },
   {
@@ -35,7 +35,7 @@ export default function HomePage() {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
               <span className="size-1.5 rounded-full bg-ink" aria-hidden />
-              Kerala ↔ Chennai · around Kattankulathur
+              Train, bus, movie and event passes
             </p>
 
             <h1 className="mt-6 text-[2.4rem] leading-[1.02] font-semibold tracking-[-0.03em] sm:text-5xl md:text-[3.6rem]">
@@ -43,9 +43,8 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">
-              Spare train and bus seats on Kerala ↔ Chennai routes, plus movie shows and fest passes around
-              Kattankulathur — passed on between students. Any city or state works. No middlemen, no booking
-              fees.
+              Spare train and bus seats, movie shows and event passes — passed on between students. No
+              middlemen, no booking fees.
             </p>
 
             <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
@@ -136,7 +135,7 @@ export default function HomePage() {
         {/* ----------------------------------------------------------- how it works */}
         <section aria-labelledby="how-heading">
           <h2 id="how-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
-            How PassOn KTR works
+            How PassOn works
           </h2>
           <ol className="relative mt-6 grid gap-6 md:grid-cols-3 md:gap-8">
             <span className="absolute top-4 right-4 left-4 hidden h-px bg-line md:block" aria-hidden />
@@ -158,7 +157,7 @@ export default function HomePage() {
             <div>
               <h2 className="font-medium">We connect, we do not sell</h2>
               <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
-                PassOn KTR never takes payment and never verifies a ticket. Before you pay anyone, read the{" "}
+                PassOn never takes payment and never verifies a ticket. Before you pay anyone, read the{" "}
                 <Link href="/safety" className="link">
                   safety tips
                 </Link>

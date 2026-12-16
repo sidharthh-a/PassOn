@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms of use",
-  description: "The rules for using PassOn KTR, including what the platform does and does not do.",
+  description: "The rules for using PassOn, including what the platform does and does not do.",
 };
 
 const UPDATED = "8 December 2026";
@@ -19,18 +19,17 @@ export default function TermsPage() {
 
       <div className="callout leading-relaxed">
         <p className="mt-0">
-          <strong>Read this first:</strong> PassOn KTR is only a noticeboard that connects people. We do not
+          <strong>Read this first:</strong> PassOn is only a noticeboard that connects people. We do not
           sell, issue, verify or guarantee any ticket. Every deal is directly between the people involved, and
           the risk is theirs.
         </p>
       </div>
 
       <section>
-        <h2>1. What PassOn KTR is</h2>
+        <h2>1. What PassOn is</h2>
         <p>
-          PassOn KTR lets people around Kattankulathur, Chennai post information about a spare train, bus,
-          movie or event ticket, and lets other people view that information and contact the poster on
-          WhatsApp.
+          PassOn lets students post information about a spare train, bus, movie or event ticket, and lets
+          other people view that information and contact the poster on WhatsApp.
         </p>
         <p>
           We do not take part in the transaction. We do not process payments, hold money in escrow, issue
@@ -63,7 +62,7 @@ export default function TermsPage() {
           done strictly through IRCTC's official rules and the railway's own procedures.
         </p>
         <p>
-          PassOn KTR does not help with, arrange, or endorse any informal name change on a train ticket, and
+          PassOn does not help with, arrange, or endorse any informal name change on a train ticket, and
           such listings may be removed.
         </p>
       </section>
@@ -96,7 +95,7 @@ export default function TermsPage() {
       <section>
         <h2>6. Payments and disputes</h2>
         <p>
-          All payments happen outside PassOn KTR. We cannot refund, reverse, or mediate. If someone cheats
+          All payments happen outside PassOn. We cannot refund, reverse, or mediate. If someone cheats
           you, report the listing and contact your bank or UPI app immediately; for cyber fraud in India you
           can call the national helpline on 1930.
         </p>
@@ -105,7 +104,7 @@ export default function TermsPage() {
       <section>
         <h2>7. Limits of liability</h2>
         <p>
-          PassOn KTR is provided “as is”. To the extent the law allows, we are not liable for any loss,
+          PassOn is provided “as is”. To the extent the law allows, we are not liable for any loss,
           damage, missed travel, denied entry, or dispute arising from a listing or an interaction between
           users. Nothing here limits rights you may have under applicable consumer law.
         </p>
@@ -115,7 +114,7 @@ export default function TermsPage() {
         <h2>8. Changes</h2>
         <p>
           We may update these terms as the platform changes. The date at the top shows the current version;
-          continuing to use PassOn KTR after a change means you accept the updated terms.
+          continuing to use PassOn after a change means you accept the updated terms.
         </p>
         <p>
           Questions about these terms:{" "}

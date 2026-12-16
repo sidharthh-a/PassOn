@@ -30,7 +30,7 @@ export default async function AdminPage() {
         <div className="card p-6">
           <h1 className="text-xl font-bold">Moderators only</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Your account does not have moderator access. If you run PassOn KTR, promote yourself once in the
+            Your account does not have moderator access. If you run PassOn, promote yourself once in the
             Supabase SQL editor:
           </p>
           <pre className="mt-3 overflow-x-auto rounded-xl bg-surface-2 p-3 text-xs">

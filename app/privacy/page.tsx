@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What PassOn KTR collects, what it never shows publicly, and how to get your data removed.",
+  description: "What PassOn collects, what it never shows publicly, and how to get your data removed.",
 };
 
 const UPDATED = "11 December 2026";

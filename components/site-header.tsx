@@ -31,7 +31,7 @@ const TITLES: [string, string][] = [
 function titleFor(pathname: string): string {
   if (pathname === "/") return "Home";
   const hit = TITLES.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
-  return hit ? hit[1] : "PassOn KTR";
+  return hit ? hit[1] : "PassOn";
 }
 
 /**
@@ -72,9 +72,9 @@ export function SiteHeader() {
       <div className="border-b border-line bg-paper/85 backdrop-blur">
         {/* Desktop */}
         <div className="shell hidden h-16 items-center justify-between gap-4 md:flex">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="PassOn KTR home">
+          <Link href="/" className="flex items-center gap-2.5" aria-label="PassOn home">
             <Logo size={36} />
-            <span className="text-[15px] font-semibold tracking-tight">PassOn KTR</span>
+            <span className="text-[15px] font-semibold tracking-tight">PassOn</span>
           </Link>
 
           <nav className="flex items-center gap-1" aria-label="Main">

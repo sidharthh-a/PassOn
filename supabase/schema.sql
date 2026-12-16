@@ -1,5 +1,5 @@
 -- ===========================================================================
--- PassOn KTR — database schema
+-- PassOn — database schema
 -- Run this once in the Supabase dashboard: SQL Editor -> New query -> Run.
 -- It is safe to run again (everything is create-or-replace / if not exists).
 --
