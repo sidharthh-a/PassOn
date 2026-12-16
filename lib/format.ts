@@ -6,22 +6,22 @@ export const CATEGORY_META: Record<Category, { label: string; plural: string; bl
   train: {
     label: "Train",
     plural: "Train tickets",
-    blurb: "Kerala ↔ Chennai and beyond. Confirm transfer rules with IRCTC first.",
+    blurb: "Confirmed or waitlisted seats. Heads-up only.",
   },
   bus: {
     label: "Bus",
     plural: "Bus seats",
-    blurb: "Kerala ↔ Chennai buses, plus local services around Kattankulathur.",
+    blurb: "Private and government bus seats.",
   },
   movie: {
     label: "Movie",
     plural: "Movie shows",
-    blurb: "Spare seats for a show at the malls around Chennai.",
+    blurb: "Spare seats for a show.",
   },
   event: {
     label: "Event",
     plural: "Event & fest passes",
-    blurb: "College fests, gigs, workshops and conference passes.",
+    blurb: "Fests, gigs, workshops and conference passes.",
   },
 };
 

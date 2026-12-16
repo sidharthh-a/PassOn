@@ -12,7 +12,7 @@ import type { Category } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Browse passes",
-  description: "Search spare train, bus, movie and event passes around Kattankulathur and Kerala ↔ Chennai routes.",
+  description: "Search spare train, bus, movie and event passes posted by students.",
 };
 
 export const dynamic = "force-dynamic";
@@ -74,8 +74,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       <header>
         <h1 className="text-3xl font-semibold tracking-[-0.02em]">Browse passes</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-          Everything here is posted by students — Kerala ↔ Chennai routes and beyond, plus shows and fests
-          around Kattankulathur. Listings disappear on their own after the travel or show time.
+          Everything here is posted by students: trains, buses, shows and events. Listings disappear on their
+          own after the travel or show time.
         </p>
       </header>
 

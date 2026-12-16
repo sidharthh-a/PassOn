@@ -69,7 +69,7 @@ export default function HomePage() {
               </span>
             </div>
 
-            <p className="mt-7 text-xl leading-snug font-medium">Bus seat, Ernakulam to Chennai (Koyambedu)</p>
+            <p className="mt-7 text-xl leading-snug font-medium">Bus seat · Origin → Destination</p>
             <p className="mt-2 flex items-center gap-2 text-sm text-muted">
               <ClockIcon className="size-4" aria-hidden />
               Tomorrow · 9:20 pm
@@ -77,7 +77,7 @@ export default function HomePage() {
 
             <div className="mt-6 flex items-end justify-between gap-3 border-t border-line pt-4">
               <span className="eyebrow">Asking</span>
-              <span className="text-2xl font-medium tabular-nums">₹500</span>
+              <span className="text-2xl font-medium tabular-nums">₹150</span>
             </div>
 
             <p className="mt-5 flex items-start gap-2 rounded-2xl bg-surface px-3 py-2.5 text-xs leading-relaxed text-muted">

@@ -10,8 +10,8 @@ export function SafetyBanner({ className = "" }: { className?: string }) {
     >
       <ShieldIcon className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
       <p className="leading-relaxed text-muted">
-        <strong className="font-medium text-ink">Trade safely:</strong> meet in a public place on or near
-        campus, check the ticket before paying, and never send the full amount in advance to a stranger.{" "}
+        <strong className="font-medium text-ink">Trade safely:</strong> meet in a busy public place, check
+        the ticket before paying, and never send the full amount in advance to a stranger.{" "}
         <Link href="/safety" className="link whitespace-nowrap">
           More safety tips
         </Link>

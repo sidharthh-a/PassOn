@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { splitRoute } from "./routes";
 import { createPublicSupabase, createServerSupabase } from "./supabase/server";
 import type { AdminListingRow, Category, Listing, MyProfile, ReportRow, SellerSummary } from "./types";
 import { CATEGORIES } from "./types";
@@ -136,6 +137,43 @@ export const getHomeData = unstable_cache(
     return { listings: feed.listings, configured: feed.configured, liveTotal: feed.total };
   },
   ["home-data"],
+  { revalidate: 60, tags: ["listings"] },
+);
+
+/**
+ * Place suggestions for the From/To autocomplete, built only from routes that
+ * real users posted. Cached for a minute under the "listings" tag, so listing
+ * actions refresh it and an empty board returns an empty list.
+ */
+export const getRouteSuggestions = unstable_cache(
+  async (): Promise<string[]> => {
+    const supabase = createPublicSupabase();
+    if (!supabase) return [];
+    try {
+      const { data, error } = await supabase
+        .from("listings")
+        .select("route")
+        .eq("status", "active")
+        .gte("event_at", new Date().toISOString())
+        .order("event_at", { ascending: true })
+        .limit(500);
+      if (error || !data) return [];
+
+      const seen = new Set<string>();
+      for (const row of data as { route: string | null }[]) {
+        const parts = row.route ? splitRoute(row.route) : null;
+        if (!parts) continue;
+        const from = parts.from.slice(0, 80);
+        const to = parts.to.slice(0, 80);
+        if (from) seen.add(from);
+        if (to) seen.add(to);
+      }
+      return [...seen].sort((a, b) => a.localeCompare(b)).slice(0, 40);
+    } catch {
+      return [];
+    }
+  },
+  ["route-suggestions"],
   { revalidate: 60, tags: ["listings"] },
 );
 

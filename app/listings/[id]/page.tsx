@@ -172,7 +172,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
         </h2>
         <ul className="space-y-2 text-sm leading-relaxed text-muted">
           {[
-            "Meet at a busy spot on or near campus — the KTR station, the main gate, a known cafe.",
+            "Meet at a busy public place — a cafe, a station entrance, a campus gate.",
             "Ask for a screenshot of the ticket and confirm the date, seat and name on it.",
             "Do not pay the full amount in advance to someone you do not know.",
             "Train tickets cannot be officially transferred. Never agree to an informal name change.",

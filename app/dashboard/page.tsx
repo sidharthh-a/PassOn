@@ -126,7 +126,7 @@ export default async function DashboardPage({
         {listings.length === 0 ? (
           <EmptyState
             title="Nothing posted yet"
-            description="Pass on a seat you will not use — it takes under a minute and someone nearby is probably looking for it."
+            description="Pass on a seat you will not use — it takes under a minute, and someone is probably looking for it."
             action={{ href: "/dashboard/new", label: "Post your first pass" }}
           />
         ) : live.length === 0 ? (

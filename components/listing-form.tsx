@@ -6,7 +6,7 @@ import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/listings";
 import { CATEGORIES, type Category, type Listing } from "@/lib/types";
 import { CATEGORY_META, toDateTimeLocalValue } from "@/lib/format";
-import { POPULAR_ROUTES, placesFor, splitRoute, usesFromTo } from "@/lib/routes";
+import { splitRoute, usesFromTo } from "@/lib/routes";
 import { readListingForm, validateListingInput, type FieldErrors } from "@/lib/validation";
 import { CategoryIcon } from "./category-icon";
 
@@ -42,10 +42,13 @@ export function ListingForm({
   action,
   listing,
   submitLabel,
+  placeSuggestions = [],
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   listing?: Listing & { whatsapp?: string };
   submitLabel: string;
+  /** From/To autocomplete values, built from routes already on live listings. */
+  placeSuggestions?: string[];
 }) {
   const [state, formAction] = useActionState(action, initialState);
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
@@ -125,7 +128,7 @@ export function ListingForm({
           required
           maxLength={120}
           defaultValue={listing?.title ?? ""}
-          placeholder="Sleeper seat, Ernakulam to Chennai"
+          placeholder="Sleeper seat, Friday night"
           aria-invalid={Boolean(errors.title)}
           aria-describedby={errors.title ? "title-error" : undefined}
           className="input"
@@ -151,7 +154,7 @@ export function ListingForm({
                 maxLength={80}
                 value={from}
                 onChange={(event) => setFrom(event.target.value)}
-                placeholder={category === "train" ? "Ernakulam Jn" : "Ernakulam (Vyttila)"}
+                placeholder="From"
                 aria-invalid={Boolean(errors.route)}
                 aria-describedby={errors.route ? "route-error" : "route-hint"}
                 className="input"
@@ -183,7 +186,7 @@ export function ListingForm({
                 maxLength={80}
                 value={to}
                 onChange={(event) => setTo(event.target.value)}
-                placeholder={category === "train" ? "Chennai Central" : "Koyambedu (CMBT)"}
+                placeholder="To"
                 aria-invalid={Boolean(errors.route)}
                 aria-describedby={errors.route ? "route-error" : "route-hint"}
                 className="input"
@@ -191,36 +194,18 @@ export function ListingForm({
             </div>
           </div>
           <datalist id="route-from-places">
-            {placesFor(category).map((place) => (
+            {placeSuggestions.map((place) => (
               <option key={place} value={place} />
             ))}
           </datalist>
           <datalist id="route-to-places">
-            {placesFor(category).map((place) => (
+            {placeSuggestions.map((place) => (
               <option key={place} value={place} />
             ))}
           </datalist>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-muted">Popular:</span>
-            {POPULAR_ROUTES[category].map((pair) => (
-              <button
-                key={`${pair.from}-${pair.to}`}
-                type="button"
-                onClick={() => {
-                  setFrom(pair.from);
-                  setTo(pair.to);
-                }}
-                className="chip min-h-10 px-3 text-xs"
-              >
-                {pair.from} → {pair.to}
-              </button>
-            ))}
-          </div>
-
           <p id="route-hint" className="hint">
-            Any city or station in India works — type it or pick a suggestion. Use the swap button to reverse
-            the route.
+            Type any place, or pick a suggestion from live listings. Use the swap button to reverse the route.
           </p>
           <FieldError id="route-error" message={errors.route} />
         </fieldset>
@@ -236,13 +221,13 @@ export function ListingForm({
             required
             maxLength={160}
             defaultValue={listing?.route ?? ""}
-            placeholder={category === "movie" ? "PVR Grand Galada, Chennai" : "VIT Chennai campus, Vandalur Road"}
+            placeholder={category === "movie" ? "Cinema hall, Screen 3" : "Fest venue, main auditorium"}
             aria-invalid={Boolean(errors.route)}
             aria-describedby={errors.route ? "route-error" : "route-hint"}
             className="input"
           />
           <p id="route-hint" className="hint">
-            Be specific — students filter by the places they actually go to.
+            Be specific — students filter by the places they go to.
           </p>
           <FieldError id="route-error" message={errors.route} />
         </div>

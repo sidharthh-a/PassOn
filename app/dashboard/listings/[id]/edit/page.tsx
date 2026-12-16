@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeftIcon } from "@/components/icons";
 import { ListingForm } from "@/components/listing-form";
 import { updateListingAction } from "@/lib/actions/listings";
-import { getListingById, getMyListingWhatsapp } from "@/lib/listings";
+import { getListingById, getMyListingWhatsapp, getRouteSuggestions } from "@/lib/listings";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { whatsappForInput } from "@/lib/validation";
 
@@ -20,7 +20,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
   const listing = await getListingById(id);
   if (!listing || listing.seller_id !== user.id) notFound();
 
-  const whatsapp = await getMyListingWhatsapp(id);
+  const [whatsapp, placeSuggestions] = await Promise.all([getMyListingWhatsapp(id), getRouteSuggestions()]);
 
   return (
     <div className="shell max-w-xl space-y-6 py-10 pb-16">
@@ -40,6 +40,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
           action={updateListingAction}
           submitLabel="Save changes"
           listing={{ ...listing, whatsapp: whatsapp ? whatsappForInput(whatsapp) : "" }}
+          placeSuggestions={placeSuggestions}
         />
       </div>
     </div>

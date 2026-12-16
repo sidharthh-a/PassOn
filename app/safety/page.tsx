@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const RULES = [
   {
     title: "Meet somewhere public",
-    body: "The KTR station, the main gate, a busy cafe. Never hand over money in a hostel room or a car park.",
+    body: "A busy cafe, a station entrance, a public library. Never hand over money in a hostel room or a car park.",
   },
   {
     title: "See the ticket first",

@@ -5,6 +5,7 @@ import { ListingForm } from "@/components/listing-form";
 import { SafetyBanner } from "@/components/safety-banner";
 import { ArrowLeftIcon } from "@/components/icons";
 import { createListingAction } from "@/lib/actions/listings";
+import { getRouteSuggestions } from "@/lib/listings";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function NewListingPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/new");
+  const placeSuggestions = await getRouteSuggestions();
 
   return (
     <div className="shell max-w-xl space-y-6 py-10 pb-16">
@@ -36,7 +38,7 @@ export default async function NewListingPage() {
         </p>
       ) : (
         <div className="rounded-3xl border border-line p-5 sm:p-7">
-          <ListingForm action={createListingAction} submitLabel="Post pass" />
+          <ListingForm action={createListingAction} submitLabel="Post pass" placeSuggestions={placeSuggestions} />
         </div>
       )}
 
