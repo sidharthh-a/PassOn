@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/listings";
 import { CATEGORIES, type Category, type Listing } from "@/lib/types";
 import { CATEGORY_META, toDateTimeLocalValue } from "@/lib/format";
 import { splitRoute, usesFromTo } from "@/lib/routes";
 import { readListingForm, validateListingInput, type FieldErrors } from "@/lib/validation";
 import { CategoryIcon } from "./category-icon";
+import { SubmitButton } from "./submit-button";
 
 const initialState: ActionState = {};
 
@@ -17,15 +17,6 @@ function SwapIcon({ className }: { className?: string }) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
       <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
     </svg>
-  );
-}
-
-function SubmitButton({ label }: { label: string }) {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn-primary min-h-12 w-full px-7 sm:w-auto" disabled={pending} aria-busy={pending}>
-      {pending ? "Saving…" : label}
-    </button>
   );
 }
 
@@ -350,7 +341,7 @@ export function ListingForm({
       {/* The sticky button and the spacer below it are direct children of the form so the
           sticky wrapper has room to lift above the fixed mobile nav (a short parent clamps it). */}
       <div className="sticky bottom-[calc(var(--nav-space)+0.5rem)] z-10 md:static">
-        <SubmitButton label={submitLabel} />
+        <SubmitButton idle={submitLabel} pendingLabel="Saving…" successLabel="Saved ✓" fullWidth className="px-7 sm:w-auto" />
       </div>
       <div aria-hidden className="h-24 md:hidden" />
     </form>

@@ -7,6 +7,7 @@ import { useFormStatus } from "react-dom";
 import { signInWithGoogleAction } from "@/lib/actions/auth";
 import type { PasswordAuthState } from "@/lib/auth/password";
 import { GoogleIcon } from "./icons";
+import { SubmitButton } from "./submit-button";
 
 const initialState: PasswordAuthState = {};
 type Mode = "signin" | "signup";
@@ -14,11 +15,7 @@ type Mode = "signin" | "signup";
 function PasswordSubmit({ mode, pending }: { mode: Mode; pending: boolean }) {
   const label = mode === "signup" ? "Create my account" : "Sign in";
   const pendingLabel = mode === "signup" ? "Creating…" : "Signing in…";
-  return (
-    <button type="submit" className="btn-primary min-h-12 w-full" disabled={pending} aria-busy={pending}>
-      {pending ? pendingLabel : label}
-    </button>
-  );
+  return <SubmitButton idle={label} pendingLabel={pendingLabel} pending={pending} fullWidth />;
 }
 
 /**
@@ -186,15 +183,13 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
 function GoogleSubmit() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className="btn-secondary min-h-12 w-full" disabled={pending} aria-busy={pending}>
-      {pending ? (
-        "Opening Google…"
-      ) : (
-        <>
-          <GoogleIcon className="size-5" />
-          Continue with Google
-        </>
-      )}
-    </button>
+    <SubmitButton
+      idle="Continue with Google"
+      pendingLabel="Opening Google…"
+      pending={pending}
+      variant="secondary"
+      icon={<GoogleIcon className="size-5" aria-hidden />}
+      fullWidth
+    />
   );
 }
