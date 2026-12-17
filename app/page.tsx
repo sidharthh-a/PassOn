@@ -97,7 +97,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="shell space-y-16 pt-12">
+      <div className="shell space-y-16 pt-12 pb-[var(--page-bottom)]">
         <Suspense fallback={null}>
           <DeletedNotice />
         </Suspense>

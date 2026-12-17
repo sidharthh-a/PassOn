@@ -29,7 +29,7 @@ export default async function ResetPasswordPage({
   const expired = Boolean(error) || !user;
 
   return (
-    <div className="flex min-h-[75vh] items-center justify-center px-5 pt-2 pb-[calc(var(--nav-space)+1rem)] sm:pt-[var(--page-top)] md:pb-[var(--page-bottom)]">
+    <div className="mx-auto w-full max-w-sm px-5 pt-6 pb-[var(--page-bottom)] sm:pt-[var(--page-top)]">
       <div className="w-full max-w-sm">
         <div className="mb-3 text-center sm:mb-7">
           <Logo size={44} className="mx-auto" />

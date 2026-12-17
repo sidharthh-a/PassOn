@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="flex min-h-[75vh] items-center justify-center px-5 pt-[var(--page-top)] pb-[var(--page-bottom)]">
+    <div className="mx-auto w-full max-w-sm px-5 pt-[var(--page-top)] pb-[var(--page-bottom)]">
       <div className="w-full max-w-sm">
         <div className="mb-7 text-center">
           <Logo size={44} className="mx-auto" />

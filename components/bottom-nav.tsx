@@ -61,8 +61,8 @@ export function BottomNav() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-12 border-t border-line pb-[var(--nav-space)] md:pb-0">
-      <div className="shell grid gap-8 py-10 sm:grid-cols-[1.5fr_1fr_1fr]">
+    <footer className="border-t border-line pb-[var(--nav-space)] md:pb-0">
+      <div className="shell grid gap-8 pt-8 pb-10 sm:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
             <Logo size={32} />

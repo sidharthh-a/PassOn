@@ -133,57 +133,57 @@ export default async function DashboardPage({
         ) : (
           <ul className="divide-y divide-line rounded-3xl border border-line">
             {live.map((listing) => (
-              <li key={listing.id} className="flex flex-wrap items-start gap-3 p-4 sm:p-5">
-                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted">
-                  <CategoryIcon category={listing.category} className="size-4" />
-                </span>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
+              <li key={listing.id} className="space-y-3 p-4">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted">
+                    <CategoryIcon category={listing.category} className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
                     <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
                       {CATEGORY_META[listing.category].label}
                     </span>
+                    <Link
+                      href={`/listings/${listing.id}`}
+                      className="mt-1 block truncate text-sm font-medium hover:opacity-70"
+                    >
+                      {listing.title}
+                    </Link>
+                    <p className="truncate text-xs text-muted">{listing.route}</p>
+                    <p className="mt-1 text-xs text-muted">
+                      {formatEventDate(listing.event_at)} · {formatPrice(listing.price)}
+                    </p>
                   </div>
-                  <Link
-                    href={`/listings/${listing.id}`}
-                    className="mt-1 block truncate text-sm font-medium hover:opacity-70"
-                  >
-                    {listing.title}
-                  </Link>
-                  <p className="truncate text-xs text-muted">{listing.route}</p>
-                  <p className="mt-1 text-xs text-muted">
-                    {formatEventDate(listing.event_at)} · {formatPrice(listing.price)}
-                  </p>
                 </div>
 
-                <div className="flex w-full shrink-0 items-center justify-end gap-1 border-t border-line pt-2 sm:w-auto sm:border-0 sm:pt-0">
+                <div className="grid grid-cols-3 gap-2">
                   <form action={markListingSoldAction}>
                     <input type="hidden" name="id" value={listing.id} />
                     <button
                       type="submit"
-                      className="icon-btn border-transparent"
+                      className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-line px-2 text-xs font-medium text-muted transition hover:text-ink active:scale-[0.98]"
                       aria-label={`Mark ${listing.title} as sold`}
-                      title="Mark sold"
                     >
-                      <CircleIcon className="size-5" />
+                      <CircleIcon className="size-4 shrink-0" aria-hidden />
+                      <span className="truncate">Mark sold</span>
                     </button>
                   </form>
                   <Link
                     href={`/dashboard/listings/${listing.id}/edit`}
-                    className="icon-btn border-transparent"
+                    className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-line px-2 text-xs font-medium text-muted transition hover:text-ink active:scale-[0.98]"
                     aria-label={`Edit ${listing.title}`}
-                    title="Edit"
                   >
-                    <PencilIcon className="size-4" />
+                    <PencilIcon className="size-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">Edit</span>
                   </Link>
                   <form action={deleteListingAction}>
                     <input type="hidden" name="id" value={listing.id} />
                     <ConfirmSubmitButton
                       message="Delete this listing? This cannot be undone."
-                      className="icon-btn border-transparent"
+                      className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-danger/30 px-2 text-xs font-medium text-danger transition hover:bg-danger-soft active:scale-[0.98]"
                       ariaLabel={`Delete ${listing.title}`}
                     >
-                      <TrashIcon className="size-4" />
+                      <TrashIcon className="size-3.5 shrink-0" aria-hidden />
+                      <span className="truncate">Delete</span>
                     </ConfirmSubmitButton>
                   </form>
                 </div>
@@ -200,7 +200,7 @@ export default async function DashboardPage({
           </h2>
           <ul className="divide-y divide-line rounded-3xl border border-line">
             {past.map((listing) => (
-              <li key={listing.id} className="flex items-center justify-between gap-3 p-4 sm:p-5">
+              <li key={listing.id} className="flex items-center justify-between gap-3 p-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted">
                     <CheckCircleIcon className="size-4" aria-hidden />
@@ -220,7 +220,7 @@ export default async function DashboardPage({
                     </p>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-2">
                   <span className="tag">
                     {listing.status === "sold" ? "Sold" : listing.status === "hidden" ? "Hidden" : "Expired"}
                   </span>
@@ -228,10 +228,11 @@ export default async function DashboardPage({
                     <input type="hidden" name="id" value={listing.id} />
                     <ConfirmSubmitButton
                       message="Delete this listing permanently?"
-                      className="icon-btn border-transparent"
+                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-danger/30 px-3 text-xs font-medium text-danger transition hover:bg-danger-soft active:scale-[0.98]"
                       ariaLabel={`Delete ${listing.title}`}
                     >
-                      <TrashIcon className="size-4" />
+                      <TrashIcon className="size-3.5 shrink-0" aria-hidden />
+                      <span>Delete</span>
                     </ConfirmSubmitButton>
                   </form>
                 </div>
