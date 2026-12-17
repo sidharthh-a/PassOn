@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/supabase/config";
+import { attemptPasswordUpdate } from "@/lib/auth/password";
 import { NEXT_COOKIE, NEXT_COOKIE_MAX_AGE, safeNextPath } from "@/lib/auth/next";
 
 /**
@@ -45,4 +46,40 @@ export async function signOutAction(): Promise<void> {
   if (supabase) await supabase.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/");
+}
+
+export type UpdatePasswordState = {
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  retryAfterSeconds?: number;
+  success?: boolean;
+  redirectTo?: string;
+};
+
+/**
+ * Saves a new password for the recovery session. Runs as a Server Action so
+ * the form can show the confirmation and then move to the dashboard.
+ */
+export async function updatePasswordAction(
+  _previous: UpdatePasswordState,
+  formData: FormData,
+): Promise<UpdatePasswordState> {
+  const result = await attemptPasswordUpdate(formData);
+
+  if (result.retryAfterSeconds) {
+    return {
+      error:
+        typeof result.state.error === "string"
+          ? result.state.error
+          : "Too many attempts. Wait a minute and try again.",
+      retryAfterSeconds: result.retryAfterSeconds,
+    };
+  }
+
+  const fieldErrors = result.state.fieldErrors as Record<string, string> | undefined;
+  return {
+    ...(typeof result.state.error === "string" ? { error: result.state.error } : {}),
+    ...(fieldErrors ? { fieldErrors } : {}),
+    ...(result.redirectTo ? { success: true, redirectTo: result.redirectTo } : {}),
+  };
 }

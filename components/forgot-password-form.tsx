@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { ResetRequestState } from "@/lib/auth/password";
+import { SubmitButton } from "./submit-button";
 
 const initialState: ResetRequestState = {};
 
@@ -29,15 +30,15 @@ export function ForgotPasswordForm() {
     }
   }
 
-  if (state.sentTo) {
+  if (state.sent) {
     return (
-      <div className="space-y-3 text-center">
+      <div className="space-y-3 text-center" role="status" aria-live="polite">
         <p className="text-sm leading-relaxed text-ink">
-          If <span className="font-medium">{state.sentTo}</span> has an account, the link is on its way. Open it on
-          this device and set a new password.
+          If that email has an account, we’ve sent a link to set a new password.
         </p>
         <p className="text-xs leading-relaxed text-muted">
-          The link works once and stops after an hour. Check the spam folder if it does not arrive.
+          Open it on this device and choose your new password. The link works once and stops after an hour. Check the
+          spam folder if it does not arrive.
         </p>
       </div>
     );
@@ -73,9 +74,7 @@ export function ForgotPasswordForm() {
         </p>
       )}
 
-      <button type="submit" className="btn-primary min-h-12 w-full" disabled={pending} aria-busy={pending}>
-        {pending ? "Sending…" : "Send reset link"}
-      </button>
+      <SubmitButton idle="Send reset link" pendingLabel="Sending…" pending={pending} fullWidth />
     </form>
   );
 }

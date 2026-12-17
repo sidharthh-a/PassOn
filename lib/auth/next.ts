@@ -1,3 +1,6 @@
+/** Recovery links always land here, never on the dashboard. */
+export const RESET_PASSWORD_PATH = "/reset-password";
+
 /**
  * Post-sign-in destination, carried in a short-lived cookie.
  *
@@ -23,6 +26,7 @@ const ALLOWED_PREFIXES = [
   "/privacy",
   "/terms",
   "/about",
+  "/reset-password",
 ] as const;
 
 const DEFAULT_NEXT = "/dashboard";

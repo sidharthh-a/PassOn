@@ -3,7 +3,7 @@ import type { AuthError } from "@supabase/supabase-js";
 import { timed } from "@/lib/perf";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/supabase/config";
-import { safeNextPath } from "@/lib/auth/next";
+import { RESET_PASSWORD_PATH, safeNextPath } from "@/lib/auth/next";
 import { clientIp } from "@/lib/request";
 import { clearRateLimit, rateLimit, rateLimitMessage } from "@/lib/rate-limit";
 import { validateEmail } from "@/lib/validation";
@@ -23,7 +23,8 @@ export type PasswordAuthState = {
 export type ResetRequestState = {
   error?: string;
   fieldErrors?: Record<string, string>;
-  sentTo?: string;
+  /** True once the request is accepted; the form never shows the address back. */
+  sent?: boolean;
   retryAfterSeconds?: number;
 };
 
@@ -174,15 +175,18 @@ export async function attemptResetRequest(formData: FormData): Promise<FlowResul
   const supabase = await createServerSupabase();
   if (!supabase) return { state: { error: "Password reset needs Supabase to be configured." } };
 
+  // Supabase sends the visitor to the callback first, and the callback always
+  // forwards recovery links to the new-password page.
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${siteUrl()}/auth/callback?next=/reset-password`,
+    redirectTo: `${siteUrl()}/auth/callback?next=${RESET_PASSWORD_PATH}`,
   });
 
   if (error && isTooMany(error)) {
     return { state: { error: "Too many requests. Wait a minute and try again." } };
   }
 
-  return { state: { sentTo: email } };
+  // Same reply whether or not the address has an account.
+  return { state: { sent: true } };
 }
 
 /** Sets a new password while the recovery link's session is active. */
@@ -217,6 +221,12 @@ export async function attemptPasswordUpdate(formData: FormData): Promise<FlowRes
       return { state: { fieldErrors: { password: "That password was not accepted. Use at least 8 characters." } } };
     }
     return { state: { error: "We could not save your password. Please try again." } };
+  }
+
+  // Keep this device signed in; end sessions on every other device.
+  const { error: othersError } = await supabase.auth.signOut({ scope: "others" });
+  if (othersError && othersError.status !== 403) {
+    console.error("signOut others failed", othersError.message);
   }
 
   revalidatePath("/", "layout");
