@@ -5,7 +5,7 @@
 
 /* ---------------------------------------------------------------------------
    Monochrome line-art palette. One pastel accent (lavender) is reserved for
-   boosted listings, empty states and illustration backdrops.
+   empty states and illustration backdrops.
    --------------------------------------------------------------------------- */
 :root {
   --paper: #ffffff;

@@ -38,8 +38,8 @@ export async function HomeFeed() {
             </h2>
             <p className="mt-1 text-sm text-muted">
               {liveTotal !== null && liveTotal > 0
-                ? `${liveTotal} live pass${liveTotal === 1 ? "" : "es"} · boosted first, then the closest date.`
-                : "Boosted passes first, then whatever is closest."}
+                ? `${liveTotal} live pass${liveTotal === 1 ? "" : "es"} · soonest first.`
+                : "No live passes right now. Post one and it shows here."}
             </p>
           </div>
           {listings.length > 0 && (

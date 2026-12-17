@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BOOST_ENABLED } from "@/lib/config";
 import { CATEGORY_META, formatEventDate, formatPrice } from "@/lib/format";
 import type { Listing } from "@/lib/types";
 import { CategoryIcon } from "./category-icon";
@@ -8,7 +9,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
   const meta = CATEGORY_META[listing.category];
   const sold = listing.status === "sold";
   const alert = listing.category === "train" && listing.price === 0;
-  const boosted = listing.is_boosted && !sold;
+  const boosted = BOOST_ENABLED && listing.is_boosted && !sold;
 
   return (
     <article

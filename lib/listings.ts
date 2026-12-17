@@ -103,13 +103,13 @@ export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
     query = query.gte("event_at", dayRange.start).lt("event_at", dayRange.end);
   }
 
-  // Boosted listings always float to the top of the feed.
+  // Sort only by the chosen order. Boost does not affect placement.
   if (filters.sort === "newest") {
-    query = query.order("is_boosted", { ascending: false }).order("created_at", { ascending: false });
+    query = query.order("created_at", { ascending: false });
   } else if (filters.sort === "cheapest") {
-    query = query.order("is_boosted", { ascending: false }).order("price", { ascending: true });
+    query = query.order("price", { ascending: true });
   } else {
-    query = query.order("is_boosted", { ascending: false }).order("event_at", { ascending: true });
+    query = query.order("event_at", { ascending: true });
   }
 
   const pageSize = filters.limit ?? BROWSE_PAGE_SIZE;

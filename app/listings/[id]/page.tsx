@@ -6,6 +6,7 @@ import { CategoryIcon } from "@/components/category-icon";
 import { ContactSellerButton } from "@/components/contact-seller-button";
 import { ReportButton } from "@/components/report-button";
 import { ArrowLeftIcon, CheckIcon, PencilIcon, ShieldIcon, TicketIcon } from "@/components/icons";
+import { BOOST_ENABLED } from "@/lib/config";
 import { CATEGORY_META, formatEventDate, formatPostedAgo, formatPrice, isUpcoming } from "@/lib/format";
 import { getListingById } from "@/lib/listings";
 import { buildMetadata } from "@/lib/metadata";
@@ -155,7 +156,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
               <CategoryIcon category={listing.category} className="size-3.5" />
               {meta.label}
             </span>
-            {listing.is_boosted && <span className="tag">Boosted</span>}
+            {BOOST_ENABLED && listing.is_boosted && <span className="tag">Boosted</span>}
             {sold && <span className="tag">Sold</span>}
             {!sold && !upcoming && <span className="tag">Expired</span>}
           </div>

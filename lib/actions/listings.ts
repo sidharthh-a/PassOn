@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { BOOST_ENABLED } from "@/lib/config";
 import { timed } from "@/lib/perf";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
@@ -149,6 +150,8 @@ export async function deleteListingAction(formData: FormData): Promise<void> {
 }
 
 export async function toggleBoostAction(formData: FormData): Promise<void> {
+  // Boost is off: do nothing until the flag is turned on in lib/config.ts.
+  if (!BOOST_ENABLED) return;
   const auth = await requireSeller();
   if (!auth.supabase || !auth.user) return;
 

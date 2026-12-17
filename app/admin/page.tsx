@@ -8,6 +8,7 @@ import {
   adminSetListingStatusAction,
   setSellerVerifiedAction,
 } from "@/lib/actions/admin";
+import { BOOST_ENABLED } from "@/lib/config";
 import { CATEGORY_META, formatEventDate, formatPostedAgo, formatPrice } from "@/lib/format";
 import { getAdminListings, getAdminReports, getMyProfile } from "@/lib/listings";
 import { buildMetadata } from "@/lib/metadata";
@@ -219,7 +220,9 @@ export default async function AdminPage() {
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   <span className="badge bg-surface-2 text-muted">{CATEGORY_META[listing.category].label}</span>
                   <span className="badge bg-surface-2 text-muted">{listing.status}</span>
-                  {listing.is_boosted && <span className="badge bg-accent-soft text-accent">Boosted</span>}
+                  {BOOST_ENABLED && listing.is_boosted && (
+                    <span className="badge bg-accent-soft text-accent">Boosted</span>
+                  )}
                   {listing.report_count > 0 && (
                     <span className="badge bg-danger-soft text-danger">
                       {listing.report_count} report{listing.report_count === 1 ? "" : "s"}

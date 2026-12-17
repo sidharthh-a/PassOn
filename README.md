@@ -15,13 +15,13 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS and Supabase.
   title, route or venue, date and time, asking price, an optional note and a
   private WhatsApp number.
 - **Browse** with search, category tabs, a date filter, and sorting by soonest,
-  newest or cheapest. Boosted listings float to the top.
+  newest or cheapest.
 - **Automatic expiry** — anything past its travel/show time disappears from the
   feed. Sellers still see their own history.
 - **WhatsApp privacy** — numbers are stored in a column the public API cannot
   read. A signed-in buyer taps *Contact seller* and the server returns a
   `wa.me` link with a prefilled message.
-- **Seller dashboard** — create, edit, boost, mark sold and delete listings.
+- **Seller dashboard** — create, edit, mark sold and delete listings.
 - **Trust & safety** — report button on every listing, verified-seller badges
   set by moderators, a posting limit of 5 listings per 24 hours, and safety
   tips on the home page, browse page and listing page.
@@ -129,8 +129,8 @@ existing password account lands in that same account.
 npm run seed
 ```
 
-This creates demo accounts, profiles and ten listings (one boosted, one free,
-one reported so the moderation queue is not empty). It reads credentials from
+This creates demo accounts, profiles and ten listings (one free, one reported
+so the moderation queue is not empty). It reads credentials from
 `.env.local`, needs the service-role key, and can be run repeatedly — it
 replaces only the demo listings.
 

@@ -10,15 +10,10 @@ import {
   PencilIcon,
   PlusIcon,
   ShieldIcon,
-  SparkIcon,
   TrashIcon,
 } from "@/components/icons";
 import { ProfileNameForm } from "@/components/profile-form";
-import {
-  deleteListingAction,
-  markListingSoldAction,
-  toggleBoostAction,
-} from "@/lib/actions/listings";
+import { deleteListingAction, markListingSoldAction } from "@/lib/actions/listings";
 import { CATEGORY_META, formatEventDate, formatPrice, isUpcoming } from "@/lib/format";
 import { getMyListings, getMyProfile } from "@/lib/listings";
 import { buildMetadata } from "@/lib/metadata";
@@ -148,7 +143,6 @@ export default async function DashboardPage({
                     <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
                       {CATEGORY_META[listing.category].label}
                     </span>
-                    {listing.is_boosted && <span className="tag">Boosted</span>}
                   </div>
                   <Link
                     href={`/listings/${listing.id}`}
@@ -182,18 +176,6 @@ export default async function DashboardPage({
                   >
                     <PencilIcon className="size-4" />
                   </Link>
-                  <form action={toggleBoostAction}>
-                    <input type="hidden" name="id" value={listing.id} />
-                    <input type="hidden" name="boosted" value={listing.is_boosted ? "false" : "true"} />
-                    <button
-                      type="submit"
-                      className={`icon-btn border-transparent ${listing.is_boosted ? "text-ink" : ""}`}
-                      aria-label={listing.is_boosted ? "Remove boost" : "Boost this listing"}
-                      title={listing.is_boosted ? "Remove boost" : "Boost"}
-                    >
-                      <SparkIcon className="size-4" />
-                    </button>
-                  </form>
                   <form action={deleteListingAction}>
                     <input type="hidden" name="id" value={listing.id} />
                     <ConfirmSubmitButton
