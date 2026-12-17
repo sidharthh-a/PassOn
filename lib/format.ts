@@ -6,7 +6,7 @@ export const CATEGORY_META: Record<Category, { label: string; plural: string; bl
   train: {
     label: "Train",
     plural: "Train tickets",
-    blurb: "Confirmed or waitlisted seats. Heads-up only.",
+    blurb: "Confirmed or waitlisted seats.",
   },
   bus: {
     label: "Bus",
