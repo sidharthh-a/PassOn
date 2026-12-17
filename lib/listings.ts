@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { timed } from "@/lib/perf";
+import { istDayRange } from "./format";
 import { splitRoute } from "./routes";
 import { createPublicSupabase, createServerSupabase, getCurrentUser } from "./supabase/server";
 import type { AdminListingRow, Category, Listing, MyProfile, ReportRow, SellerSummary } from "./types";
@@ -96,12 +97,10 @@ export async function getFeed(filters: FeedFilters = {}): Promise<FeedResult> {
   const routeTo = filters.to ? escapeSearch(filters.to) : "";
   if (routeTo) query = query.ilike("route", `%${routeTo}%`);
 
-  if (filters.date && /^\d{4}-\d{2}-\d{2}$/.test(filters.date)) {
-    const start = new Date(`${filters.date}T00:00:00+05:30`);
-    const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-    if (!Number.isNaN(start.getTime())) {
-      query = query.gte("event_at", start.toISOString()).lt("event_at", end.toISOString());
-    }
+  // Any valid future date works; invalid or past values are ignored.
+  const dayRange = filters.date ? istDayRange(filters.date) : null;
+  if (dayRange) {
+    query = query.gte("event_at", dayRange.start).lt("event_at", dayRange.end);
   }
 
   // Boosted listings always float to the top of the feed.

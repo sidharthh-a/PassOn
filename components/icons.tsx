@@ -107,6 +107,15 @@ export function EventIcon(props: IconProps) {
   );
 }
 
+export function CalendarIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3.5" y="5" width="17" height="16" rx="3" />
+      <path d="M3.5 10h17M8 5V2.5M16 5V2.5" />
+    </svg>
+  );
+}
+
 export function SunIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

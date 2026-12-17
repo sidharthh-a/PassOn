@@ -3,7 +3,7 @@ import { BrowseFilters } from "@/components/browse-filters";
 import { ListingsGrid } from "@/components/listings-grid";
 import { SafetyBanner } from "@/components/safety-banner";
 import { SetupNotice } from "@/components/setup-notice";
-import { CATEGORY_META, upcomingDays } from "@/lib/format";
+import { CATEGORY_META, isUpcomingDateValue, upcomingDays } from "@/lib/format";
 import { BROWSE_PAGE_SIZE, getFeed, getRouteSuggestions } from "@/lib/listings";
 import { buildMetadata } from "@/lib/metadata";
 import { isValidCategory } from "@/lib/validation";
@@ -52,7 +52,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const categoryParam = first(params.category);
   const category: Category | "all" = isValidCategory(categoryParam) ? categoryParam : "all";
   const rawDate = first(params.date);
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : "";
+  // Only real dates from today onward (IST) reach the filter and the chips.
+  const date = isUpcomingDateValue(rawDate) ? rawDate : "";
   const sortParam = first(params.sort);
   const sort = sortParam === "newest" || sortParam === "cheapest" ? sortParam : "soonest";
   const pageParam = Number.parseInt(first(params.page), 10);

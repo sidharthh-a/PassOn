@@ -4,11 +4,19 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { CATEGORIES, type Category } from "@/lib/types";
-import { CATEGORY_META } from "@/lib/format";
+import { CATEGORY_META, formatCalendarDay } from "@/lib/format";
 import { CategoryIcon } from "./category-icon";
-import { ChevronDownIcon, SearchIcon } from "./icons";
+import { CalendarIcon, ChevronDownIcon, SearchIcon } from "./icons";
 
 type DayChip = { value: string; weekday: string; day: string };
+
+/** YYYY-MM-DD in the browser's own time zone, for the native date picker. */
+function localDateValue(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 /**
  * All filters live in the URL so results can be shared and the back button works.
@@ -45,14 +53,25 @@ export function BrowseFilters({
   // Chip highlight moves on tap; the URL and results follow when the server answers.
   const [pendingCategory, setPendingCategory] = useState<Category | "all" | null>(null);
   const [pendingDate, setPendingDate] = useState<string | null>(null);
+  // Set after mount so the limits follow the user's own time zone, not the server's.
+  const [pickerBounds, setPickerBounds] = useState({ min: "", max: "" });
 
   useEffect(() => {
     setPendingCategory(null);
     setPendingDate(null);
   }, [category, date]);
 
+  useEffect(() => {
+    const today = new Date();
+    const max = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 120);
+    setPickerBounds({ min: localDateValue(today), max: localDateValue(max) });
+  }, []);
+
   const shownCategory = pendingCategory ?? category;
   const shownDate = pendingDate ?? date;
+  // A date outside the seven day chips shows on the picker chip itself.
+  const customDate = shownDate !== "" && !days.some((day) => day.value === shownDate);
+  const pickerLabel = customDate ? formatCalendarDay(shownDate) || shownDate : "Pick a date";
 
   function update(changes: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -228,6 +247,28 @@ export function BrowseFilters({
               <span className="day-chip-day">{day.day}</span>
             </button>
           )})}
+          <label
+            className={`chip chip-tall relative min-w-[8.5rem] cursor-pointer overflow-hidden px-4 ${
+              customDate ? "chip-active" : ""
+            }`}
+          >
+            <CalendarIcon className="size-4" aria-hidden />
+            <span>{pickerLabel}</span>
+            <input
+              type="date"
+              aria-label={customDate ? `${pickerLabel}. Change date` : "Pick a date"}
+              min={pickerBounds.min || undefined}
+              max={pickerBounds.max || undefined}
+              value=""
+              onChange={(event) => {
+                const value = event.target.value;
+                if (!value) return;
+                setPendingDate(value);
+                update({ date: value });
+              }}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+          </label>
         </div>
         <span
           aria-hidden
@@ -256,6 +297,11 @@ export function BrowseFilters({
           {hasFilters && (
             <Link
               href="/browse"
+              scroll={false}
+              onClick={() => {
+                setPendingCategory(null);
+                setPendingDate("");
+              }}
               className="inline-flex min-h-11 items-center px-1 text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink"
             >
               Clear filters
