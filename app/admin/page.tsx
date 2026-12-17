@@ -8,7 +8,7 @@ import {
   adminSetListingStatusAction,
   setSellerVerifiedAction,
 } from "@/lib/actions/admin";
-import { formatEventDate, formatPostedAgo, formatPrice } from "@/lib/format";
+import { CATEGORY_META, formatEventDate, formatPostedAgo, formatPrice } from "@/lib/format";
 import { getAdminListings, getAdminReports, getMyProfile } from "@/lib/listings";
 import { buildMetadata } from "@/lib/metadata";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -217,7 +217,7 @@ export default async function AdminPage() {
                   {listing.seller_name ?? "Unknown seller"}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  <span className="badge bg-surface-2 text-muted">{listing.category}</span>
+                  <span className="badge bg-surface-2 text-muted">{CATEGORY_META[listing.category].label}</span>
                   <span className="badge bg-surface-2 text-muted">{listing.status}</span>
                   {listing.is_boosted && <span className="badge bg-accent-soft text-accent">Boosted</span>}
                   {listing.report_count > 0 && (

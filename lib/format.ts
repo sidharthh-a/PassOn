@@ -10,17 +10,17 @@ export const CATEGORY_META: Record<Category, { label: string; plural: string; bl
   },
   bus: {
     label: "Bus",
-    plural: "Bus seats",
+    plural: "Bus tickets",
     blurb: "Private and government bus seats.",
   },
   movie: {
     label: "Movie",
-    plural: "Movie shows",
+    plural: "Movie tickets",
     blurb: "Spare seats for a show.",
   },
   event: {
     label: "Event",
-    plural: "Event & fest passes",
+    plural: "Event and fest passes",
     blurb: "Fests, gigs, workshops and conference passes.",
   },
 };

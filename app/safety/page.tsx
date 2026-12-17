@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CheckIcon, ShieldIcon } from "@/components/icons";
+import { CATEGORY_META } from "@/lib/format";
 import { buildMetadata } from "@/lib/metadata";
-import type { Category } from "@/lib/types";
+import { CATEGORIES, type Category } from "@/lib/types";
 
 export const metadata = buildMetadata({
   title: "Safety tips",
@@ -95,11 +96,9 @@ export default function SafetyPage() {
           By ticket type
         </h2>
         <div className="mt-4 divide-y divide-line rounded-3xl border border-line">
-          {(Object.keys(CATEGORY_NOTES) as Category[]).map((category) => (
+          {CATEGORIES.map((category) => (
             <div key={category} className="p-4">
-              <h3 className="text-sm font-medium capitalize">
-                {category === "event" ? "Event / fest pass" : category}
-              </h3>
+              <h3 className="text-sm font-medium">{CATEGORY_META[category].plural}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{CATEGORY_NOTES[category]}</p>
             </div>
           ))}
