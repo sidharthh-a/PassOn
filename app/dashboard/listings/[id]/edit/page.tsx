@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeftIcon } from "@/components/icons";
 import { ListingForm } from "@/components/listing-form";
 import { updateListingAction } from "@/lib/actions/listings";
-import { getListingById, getMyListingWhatsapp, getRouteSuggestions } from "@/lib/listings";
+import { getMyListingForEdit, getMyListingWhatsapp, getRouteSuggestions } from "@/lib/listings";
 import { buildMetadata } from "@/lib/metadata";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { whatsappForInput } from "@/lib/validation";
@@ -24,10 +24,13 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
   const user = await getCurrentUser();
   if (!user) redirect(`/login?next=/dashboard/listings/${id}/edit`);
 
-  const listing = await getListingById(id);
-  if (!listing || listing.seller_id !== user.id) notFound();
-
-  const [whatsapp, placeSuggestions] = await Promise.all([getMyListingWhatsapp(id), getRouteSuggestions()]);
+  // Ownership is part of the listing query; the other two reads run alongside it.
+  const [listing, whatsapp, placeSuggestions] = await Promise.all([
+    getMyListingForEdit(id),
+    getMyListingWhatsapp(id),
+    getRouteSuggestions(),
+  ]);
+  if (!listing) notFound();
 
   return (
     <div className="shell max-w-xl space-y-6 page-pad">

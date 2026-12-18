@@ -2,19 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
 import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
+import { DashboardListingCard } from "@/components/dashboard-listing-card";
 import { DeleteAccount } from "@/components/delete-account";
 import { EmptyState } from "@/components/empty-state";
-import {
-  CheckCircleIcon,
-  CircleIcon,
-  PencilIcon,
-  PlusIcon,
-  ShieldIcon,
-  TrashIcon,
-} from "@/components/icons";
+import { CheckCircleIcon, PlusIcon, ShieldIcon, TrashIcon } from "@/components/icons";
 import { ProfileNameForm } from "@/components/profile-form";
-import { deleteListingAction, markListingSoldAction } from "@/lib/actions/listings";
-import { CATEGORY_META, formatEventDate, formatPrice, isUpcoming } from "@/lib/format";
+import { deleteListingFormAction } from "@/lib/actions/listings";
+import { formatEventDate, isUpcoming } from "@/lib/format";
 import { getMyListings, getMyProfile } from "@/lib/listings";
 import { buildMetadata } from "@/lib/metadata";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -133,61 +127,7 @@ export default async function DashboardPage({
         ) : (
           <ul className="divide-y divide-line rounded-3xl border border-line">
             {live.map((listing) => (
-              <li key={listing.id} className="space-y-3 p-4">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted">
-                    <CategoryIcon category={listing.category} className="size-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                      {CATEGORY_META[listing.category].label}
-                    </span>
-                    <Link
-                      href={`/listings/${listing.id}`}
-                      className="mt-1 block truncate text-sm font-medium hover:opacity-70"
-                    >
-                      {listing.title}
-                    </Link>
-                    <p className="truncate text-xs text-muted">{listing.route}</p>
-                    <p className="mt-1 text-xs text-muted">
-                      {formatEventDate(listing.event_at)} · {formatPrice(listing.price)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  <form action={markListingSoldAction}>
-                    <input type="hidden" name="id" value={listing.id} />
-                    <button
-                      type="submit"
-                      className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-line px-2 text-xs font-medium text-muted transition hover:text-ink active:scale-[0.98]"
-                      aria-label={`Mark ${listing.title} as sold`}
-                    >
-                      <CircleIcon className="size-4 shrink-0" aria-hidden />
-                      <span className="truncate">Mark sold</span>
-                    </button>
-                  </form>
-                  <Link
-                    href={`/dashboard/listings/${listing.id}/edit`}
-                    className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-line px-2 text-xs font-medium text-muted transition hover:text-ink active:scale-[0.98]"
-                    aria-label={`Edit ${listing.title}`}
-                  >
-                    <PencilIcon className="size-3.5 shrink-0" aria-hidden />
-                    <span className="truncate">Edit</span>
-                  </Link>
-                  <form action={deleteListingAction}>
-                    <input type="hidden" name="id" value={listing.id} />
-                    <ConfirmSubmitButton
-                      message="Delete this listing? This cannot be undone."
-                      className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-danger/30 px-2 text-xs font-medium text-danger transition hover:bg-danger-soft active:scale-[0.98]"
-                      ariaLabel={`Delete ${listing.title}`}
-                    >
-                      <TrashIcon className="size-3.5 shrink-0" aria-hidden />
-                      <span className="truncate">Delete</span>
-                    </ConfirmSubmitButton>
-                  </form>
-                </div>
-              </li>
+              <DashboardListingCard key={listing.id} listing={listing} />
             ))}
           </ul>
         )}
@@ -224,7 +164,7 @@ export default async function DashboardPage({
                   <span className="tag">
                     {listing.status === "sold" ? "Sold" : listing.status === "hidden" ? "Hidden" : "Expired"}
                   </span>
-                  <form action={deleteListingAction}>
+                  <form action={deleteListingFormAction}>
                     <input type="hidden" name="id" value={listing.id} />
                     <ConfirmSubmitButton
                       message="Delete this listing permanently?"

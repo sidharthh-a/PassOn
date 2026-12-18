@@ -23,12 +23,15 @@ export type ActionState = {
 const NOT_CONFIGURED =
   "The site is not connected to Supabase yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local, then restart the server.";
 
-/** Refresh every surface that lists passes; the detail page only when it is affected. */
+/**
+ * Refresh every cached surface that lists passes. The tag clears the cached
+ * feed data (home, route suggestions, listing details) and "/" clears the
+ * cached home page. Browse and the dashboard are force-dynamic, so they read
+ * fresh on every request and need no path revalidation here.
+ */
 function refreshListingViews(listingId?: string) {
   updateTag("listings");
   revalidatePath("/");
-  revalidatePath("/browse");
-  revalidatePath("/dashboard");
   if (listingId) revalidatePath(`/listings/${listingId}`);
 }
 
@@ -61,92 +64,111 @@ async function requireSeller() {
 }
 
 export async function createListingAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const auth = await requireSeller();
-  if (!auth.supabase || !auth.user) return { error: auth.error ?? "Please sign in to continue." };
+  return timed("action.createListing", async () => {
+    const auth = await requireSeller();
+    const supabase = auth.supabase;
+    const user = auth.user;
+    if (!supabase || !user) return { error: auth.error ?? "Please sign in to continue." };
 
-  const parsed = validateListingInput(readListingForm(formData));
-  if (!parsed.ok) return { fieldErrors: parsed.errors };
+    const parsed = validateListingInput(readListingForm(formData));
+    if (!parsed.ok) return { fieldErrors: parsed.errors };
 
-  // App-level rate limit (the database trigger enforces the same rule again).
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count } = await auth.supabase
-    .from("listings")
-    .select("id", { count: "exact", head: true })
-    .eq("seller_id", auth.user.id)
-    .gte("created_at", since);
+    // The database trigger (enforce_post_rate_limit) enforces the 5-per-24h
+    // rule atomically, so no extra count query is needed here before the insert.
+    const { data, error } = await timed("db.createListing", () =>
+      supabase
+        .from("listings")
+        .insert({
+          ...parsed.data,
+          seller_id: user.id,
+          status: "active",
+        })
+        .select("id")
+        .single(),
+    );
 
-  if ((count ?? 0) >= MAX_LISTINGS_PER_DAY) {
-    return {
-      error: `You can post ${MAX_LISTINGS_PER_DAY} listings per day. Your other listings are still live — try again in 24 hours.`,
-    };
-  }
+    if (error) return { error: friendlyDbError(error.message) };
 
-  const { data, error } = await auth.supabase
-    .from("listings")
-    .insert({
-      ...parsed.data,
-      seller_id: auth.user.id,
-      status: "active",
-    })
-    .select("id")
-    .single();
-
-  if (error) return { error: friendlyDbError(error.message) };
-
-  refreshListingViews();
-  redirect(`/listings/${data.id}?created=1`);
+    refreshListingViews();
+    redirect(`/listings/${data.id}?created=1`);
+  });
 }
 
 export async function updateListingAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const auth = await requireSeller();
-  if (!auth.supabase || !auth.user) return { error: auth.error ?? "Please sign in to continue." };
+  return timed("action.updateListing", async () => {
+    const auth = await requireSeller();
+    const supabase = auth.supabase;
+    const user = auth.user;
+    if (!supabase || !user) return { error: auth.error ?? "Please sign in to continue." };
 
-  const id = readListingId(formData);
-  if (!id) return { error: "That listing could not be found." };
+    const id = readListingId(formData);
+    if (!id) return { error: "That listing could not be found." };
 
-  const parsed = validateListingInput(readListingForm(formData));
-  if (!parsed.ok) return { fieldErrors: parsed.errors };
+    const parsed = validateListingInput(readListingForm(formData));
+    if (!parsed.ok) return { fieldErrors: parsed.errors };
 
-  const { data, error } = await auth.supabase
-    .from("listings")
-    .update(parsed.data)
-    .eq("id", id)
-    .eq("seller_id", auth.user.id)
-    .select("id");
+    // Ownership is part of the update, and only the id comes back.
+    const { data, error } = await timed("db.updateListing", () =>
+      supabase.from("listings").update(parsed.data).eq("id", id).eq("seller_id", user.id).select("id").maybeSingle(),
+    );
 
-  if (error) return { error: friendlyDbError(error.message) };
-  if (!data || data.length === 0) return { error: "That listing could not be found, or it is not yours." };
+    if (error) return { error: friendlyDbError(error.message) };
+    if (!data) return { error: "That listing could not be found, or it is not yours." };
 
-  refreshListingViews(id);
-  redirect(`/dashboard?updated=1`);
+    refreshListingViews(id);
+    redirect("/dashboard?updated=1");
+  });
 }
 
-export async function markListingSoldAction(formData: FormData): Promise<void> {
-  const auth = await requireSeller();
-  if (!auth.supabase || !auth.user) return;
+/** Marks one of the seller's live listings as sold. Returns an error for optimistic rollback. */
+export async function markListingSoldAction(formData: FormData): Promise<ActionState> {
+  return timed("action.markSold", async () => {
+    const auth = await requireSeller();
+    const supabase = auth.supabase;
+    const user = auth.user;
+    if (!supabase || !user) return { error: auth.error ?? "Please sign in to continue." };
 
-  const id = readListingId(formData);
-  if (!id) return;
+    const id = readListingId(formData);
+    if (!id) return { error: "That listing could not be found." };
 
-  await auth.supabase
-    .from("listings")
-    .update({ status: "sold" })
-    .eq("id", id)
-    .eq("seller_id", auth.user.id);
+    const { data, error } = await timed("db.markSold", () =>
+      supabase.from("listings").update({ status: "sold" }).eq("id", id).eq("seller_id", user.id).select("id").maybeSingle(),
+    );
 
-  refreshListingViews(id);
+    if (error) return { error: friendlyDbError(error.message) };
+    if (!data) return { error: "That listing could not be found, or it is not yours." };
+
+    refreshListingViews(id);
+    return { success: "Marked as sold." };
+  });
 }
 
-export async function deleteListingAction(formData: FormData): Promise<void> {
-  const auth = await requireSeller();
-  if (!auth.supabase || !auth.user) return;
+/** Deletes one of the seller's listings. Returns an error for optimistic rollback. */
+export async function deleteListingAction(formData: FormData): Promise<ActionState> {
+  return timed("action.deleteListing", async () => {
+    const auth = await requireSeller();
+    const supabase = auth.supabase;
+    const user = auth.user;
+    if (!supabase || !user) return { error: auth.error ?? "Please sign in to continue." };
 
-  const id = readListingId(formData);
-  if (!id) return;
+    const id = readListingId(formData);
+    if (!id) return { error: "That listing could not be found." };
 
-  await auth.supabase.from("listings").delete().eq("id", id).eq("seller_id", auth.user.id);
+    const { data, error } = await timed("db.deleteListing", () =>
+      supabase.from("listings").delete().eq("id", id).eq("seller_id", user.id).select("id").maybeSingle(),
+    );
 
-  refreshListingViews();
+    if (error) return { error: friendlyDbError(error.message) };
+    if (!data) return { error: "That listing could not be found, or it is not yours." };
+
+    refreshListingViews();
+    return { success: "Listing deleted." };
+  });
+}
+
+/** Form-action wrapper for the "Sold or expired" list, which posts a plain form. */
+export async function deleteListingFormAction(formData: FormData): Promise<void> {
+  await deleteListingAction(formData);
 }
 
 export async function toggleBoostAction(formData: FormData): Promise<void> {

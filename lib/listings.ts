@@ -4,7 +4,7 @@ import { timed } from "@/lib/perf";
 import { istDayRange } from "./format";
 import { splitRoute } from "./routes";
 import { createPublicSupabase, createServerSupabase, getCurrentUser } from "./supabase/server";
-import type { AdminListingRow, Category, Listing, MyProfile, ReportRow, SellerSummary } from "./types";
+import type { AdminListingRow, Category, EditListingValues, Listing, MyListing, MyProfile, ReportRow, SellerSummary } from "./types";
 import { CATEGORIES } from "./types";
 
 const LISTING_COLUMNS =
@@ -223,7 +223,10 @@ const getListingCached = unstable_cache(
 
 export const getListingById = cache((id: string) => getListingCached(id));
 
-export async function getMyListings(): Promise<Listing[]> {
+/** The dashboard card and past row only need these fields, not note, seller or boost flags. */
+const MY_LISTING_COLUMNS = "id,title,category,route,event_at,price,status,created_at";
+
+export async function getMyListings(): Promise<MyListing[]> {
   // React cache(): shares the page's single getUser() call inside one request.
   const user = await getCurrentUser();
   if (!user) return [];
@@ -233,7 +236,7 @@ export async function getMyListings(): Promise<Listing[]> {
   const { data, error } = await timed("db.getMyListings", () =>
     supabase
       .from("listings")
-      .select(LISTING_COLUMNS)
+      .select(MY_LISTING_COLUMNS)
       .eq("seller_id", user.id)
       .order("created_at", { ascending: false })
       // A seller can post 5 a day, so 100 covers months of history and keeps the
@@ -242,7 +245,32 @@ export async function getMyListings(): Promise<Listing[]> {
   );
 
   if (error || !data) return [];
-  return (data as unknown as RawListing[]).map(mapListing);
+  return (data as unknown as MyListing[]).map((row) => ({ ...row, price: Number(row.price) }));
+}
+
+/**
+ * One listing for the edit form, with ownership checked in the same query
+ * (no separate read followed by a seller_id comparison).
+ */
+export async function getMyListingForEdit(id: string): Promise<EditListingValues | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const supabase = await createServerSupabase();
+  if (!supabase) return null;
+
+  const { data, error } = await timed("db.getMyListingForEdit", () =>
+    supabase
+      .from("listings")
+      .select("id,title,category,route,event_at,price,note")
+      .eq("id", id)
+      .eq("seller_id", user.id)
+      .maybeSingle(),
+  );
+
+  if (error || !data) return null;
+  const row = data as unknown as EditListingValues;
+  return { ...row, price: Number(row.price) };
 }
 
 /** Single-row RPC reads share the same "not configured or failed → null" guard. */

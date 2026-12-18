@@ -24,6 +24,15 @@ export interface Listing {
   seller: SellerSummary | null;
 }
 
+/** Fields the dashboard needs for one of the seller's listings. */
+export type MyListing = Pick<
+  Listing,
+  "id" | "title" | "category" | "route" | "event_at" | "price" | "status" | "created_at"
+>;
+
+/** Fields the edit form needs for one of the seller's listings. */
+export type EditListingValues = Pick<Listing, "id" | "title" | "category" | "route" | "event_at" | "price" | "note">;
+
 export interface MyProfile {
   id: string;
   display_name: string | null;

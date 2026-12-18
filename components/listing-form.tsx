@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import type { ActionState } from "@/lib/actions/listings";
-import { CATEGORIES, type Category, type Listing } from "@/lib/types";
+import { CATEGORIES, type Category, type EditListingValues } from "@/lib/types";
 import { CATEGORY_META, toDateTimeLocalValue } from "@/lib/format";
 import { splitRoute, usesFromTo } from "@/lib/routes";
 import { readListingForm, validateListingInput, type FieldErrors } from "@/lib/validation";
@@ -36,7 +36,7 @@ export function ListingForm({
   placeSuggestions = [],
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
-  listing?: Listing & { whatsapp?: string };
+  listing?: EditListingValues & { whatsapp?: string };
   submitLabel: string;
   /** From/To autocomplete values, built from routes already on live listings. */
   placeSuggestions?: string[];
