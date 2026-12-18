@@ -121,12 +121,12 @@ export function ProfileNameForm({
         />
       </div>
 
-      {/* Fixed min-height: status and error text never push the content below. */}
+      {/* Small fixed min-height: status and error text never push the content below. */}
       <div
         id="displayName-status"
         role="status"
         aria-live="polite"
-        className="min-h-16 text-xs leading-relaxed"
+        className="min-h-6 text-xs leading-relaxed"
       >
         {saved ? (
           <span className="inline-flex items-center gap-1.5 font-medium text-success">

@@ -338,12 +338,11 @@ export function ListingForm({
           and confirm you are passing on your own ticket.
         </p>
       </div>
-      {/* The sticky button and the spacer below it are direct children of the form so the
-          sticky wrapper has room to lift above the fixed mobile nav (a short parent clamps it). */}
-      <div className="sticky bottom-[calc(var(--nav-space)+0.5rem)] z-10 md:static">
+      <div>
         <SubmitButton idle={submitLabel} pendingLabel="Saving…" successLabel="Saved ✓" fullWidth className="px-7 sm:w-auto" />
+        {/* Small reserved status line: keeps the card from jumping when submit text changes. */}
+        <div role="status" aria-live="polite" className="min-h-5 text-xs leading-5" />
       </div>
-      <div aria-hidden className="h-24 md:hidden" />
     </form>
   );
 }
