@@ -46,7 +46,11 @@ export default async function proxy(request: NextRequest) {
   });
 
   try {
-    await timed("proxy.getUser", () => supabase.auth.getUser());
+    // getClaims() verifies the cookie's JWT locally when the project signs with
+    // an asymmetric key, and refreshes an expired session through getSession().
+    // This proxy runs before every /dashboard request, so avoiding an Auth
+    // round trip here removes ~220-800 ms from each navigation and prefetch.
+    await timed("proxy.getClaims", () => supabase.auth.getClaims());
   } catch {
     // Ignore network hiccups — the page-level auth checks still apply.
   }

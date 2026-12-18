@@ -15,11 +15,9 @@ export async function GET() {
   }
 
   try {
-    const { data } = await timed("api.me.getUser", () => supabase.auth.getUser());
-    return NextResponse.json(
-      { email: data.user?.email ?? null },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    const { data, error } = await timed("api.me.getClaims", () => supabase.auth.getClaims());
+    const email = !error && typeof data?.claims?.email === "string" ? data.claims.email : null;
+    return NextResponse.json({ email }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ email: null }, { headers: { "Cache-Control": "no-store" } });
   }

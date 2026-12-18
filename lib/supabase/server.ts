@@ -59,13 +59,26 @@ export const createPublicSupabase = cache((): SupabaseClient | null => {
   });
 });
 
-/** Current signed-in user, or null. Never throws when Supabase is unconfigured. */
-export const getCurrentUser = cache(async () => {
+/** The only fields the app reads from the signed-in user. */
+export type SessionUser = { id: string; email: string | null };
+
+/**
+ * Current signed-in user, or null. Never throws when Supabase is unconfigured.
+ *
+ * getClaims() checks an asymmetric (ES256) access token signature locally with
+ * the project's cached public keys, so a warm process needs no Auth round trip
+ * (~1 ms instead of ~220-800 ms for getUser()). For a symmetric-key project
+ * supabase-js falls back to getUser() inside getClaims(), so the same check
+ * still happens on the Auth server.
+ */
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createServerSupabase();
   if (!supabase) return null;
   try {
-    const { data } = await timed("auth.getUser", () => supabase.auth.getUser());
-    return data.user ?? null;
+    const { data, error } = await timed("auth.getClaims", () => supabase.auth.getClaims());
+    const claims = data?.claims;
+    if (error || !claims?.sub) return null;
+    return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
   } catch {
     return null;
   }

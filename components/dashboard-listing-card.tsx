@@ -158,7 +158,6 @@ export function DashboardListingCard({ listing }: { listing: MyListing }) {
           </button>
           <Link
             href={`/dashboard/listings/${listing.id}/edit`}
-            prefetch
             aria-label={`Edit ${listing.title}`}
             className={`${ACTION_BUTTON} border-line text-muted hover:text-ink`}
           >
