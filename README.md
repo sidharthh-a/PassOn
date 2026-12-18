@@ -247,6 +247,40 @@ The palette lives in `app/globals.css` as CSS variables (`--paper`, `--brand`,
 `dark` class on `<html>`, applied before first paint from `localStorage` or the
 OS preference, and toggled from the header.
 
+## Speed checks, extra SQL and regions
+
+**Timing flag (`PERF_LOG`).** Server timings are off by default. Set
+`PERF_LOG=1` when you build or start the app to log each timed step (auth,
+DB query, server action) to `.logs/perf-server.log`, or to the file named by
+`PERF_LOG_FILE`. Do not set it in production.
+
+```bash
+PERF_LOG=1 PERF_LOG_FILE=.logs/perf.log npm run build
+PERF_LOG=1 PERF_LOG_FILE=.logs/perf.log npm run start
+```
+
+**Part B SQL.** After `schema.sql` and `perf.sql`, run
+[`supabase/perf-part-b.sql`](supabase/perf-part-b.sql) in the Supabase SQL
+editor. It adds feed indexes without the old `is_boosted` column and rewrites
+the remaining row-level security policies to use `(select auth.uid())`. It is
+safe to run again. The app does not run it for you. The old boost indexes from
+`perf.sql` are left in place and can be dropped later.
+
+**Regions.** Keep the Supabase project and the Vercel functions in the same
+region. Every Supabase call pays one network round trip, so a far region adds
+that delay to every page and button. For example, a Supabase project in
+`ap-northeast-2` (Seoul) should pair with Vercel functions in `icn1`. Vercel
+uses `iad1` (US East) by default; set the region under **Project Settings →
+Functions → Region**, or add `"regions": ["icn1"]` to `vercel.json`.
+
+**Access token check.** The server checks sign-in tokens with
+`supabase.auth.getClaims()` (in `proxy.ts`, `getCurrentUser` and `/api/me`).
+Projects that sign tokens with ES256 keys are checked locally and need no
+Auth round trip. Projects with symmetric (HS256) keys fall back to
+`auth.getUser()` automatically, so the check stays the same but is slower.
+
+---
+
 ## Notes and limits
 
 - Payments never happen on PassOn. The platform only connects people, and
